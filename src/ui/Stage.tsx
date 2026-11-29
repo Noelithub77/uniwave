@@ -1,4 +1,4 @@
-import { IconPlayerPlay } from '@tabler/icons-react'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Director, type Field } from '../story/director'
 import { SCENES } from '../story/scenes'
@@ -125,14 +125,20 @@ function Panel({ art, label, plane, traffic = 'none', wide, children }: { art: A
 function Start({ onPlay }: { onPlay: () => void }) {
   return (
     <div className="absolute inset-0 z-10 grid place-items-center p-4" style={{ background: 'color-mix(in oklab, var(--page-1) 45%, transparent)', backdropFilter: 'blur(4px)' }}>
-      <div className="soft w-full max-w-md px-6 py-7 text-center sm:px-8">
+      <div className="soft w-full max-w-lg px-6 py-9 text-center sm:px-10">
         <div className="flex items-center justify-center gap-3">
-          <Mark size={44} />
-          <h1 className="text-[34px] font-black tracking-tight">Uniwave</h1>
+          <Mark size={52} />
+          <h1 className="text-[40px] font-black tracking-tight">Uniwave</h1>
         </div>
-        <p className="mt-2 text-[17px] font-semibold text-muted">Two transmissions. One understanding.</p>
-        <button type="button" onClick={onPlay} autoFocus className="mx-auto mt-6 flex items-center gap-2 rounded-2xl px-6 py-3 text-[17px] font-extrabold" style={{ background: 'var(--ink)', color: 'var(--page-1)' }}>
-          <IconPlayerPlay size={20} /> Play
+        <p className="mt-2 text-[18px] font-semibold text-muted">Two transmissions. One understanding.</p>
+        <button
+          type="button"
+          onClick={onPlay}
+          autoFocus
+          className="mx-auto mt-8 flex h-16 items-center gap-3 rounded-full pl-8 pr-10 text-[21px] font-extrabold shadow-lg transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98]"
+          style={{ background: 'var(--ink)', color: 'var(--page-1)' }}
+        >
+          <IconPlayerPlayFilled size={26} /> Play
         </button>
       </div>
     </div>

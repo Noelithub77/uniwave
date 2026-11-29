@@ -96,34 +96,34 @@
 }
 
 [data-light='night'] {
-  --page-1: #151a24;
-  --page-2: #0d1118;
-  --ink: #e8ecf2;
-  --muted: #8e98a8;
-  --rule: #263042;
-  --sky-1: #1e2a3d;
-  --sky-2: #33435c;
-  --ground-1: #121821;
-  --ground-2: #0e131a;
-  --tarmac: #222a36;
-  --tower-1: #1b2430;
-  --tower-2: #141b25;
-  --cockpit-1: #1a2233;
-  --cockpit-2: #131a27;
-  --field-1: #1c2129;
-  --field-2: #14181f;
-  --balloon: #181f2aeb;
-  --strip: #161d28;
+  --page-1: #1c1814;
+  --page-2: #120f0c;
+  --ink: #f1e9de;
+  --muted: #a8998a;
+  --rule: #332b24;
+  --sky-1: #211a15;
+  --sky-2: #45321f;
+  --ground-1: #17130f;
+  --ground-2: #110e0b;
+  --tarmac: #2b241e;
+  --tower-1: #241e18;
+  --tower-2: #1a1511;
+  --cockpit-1: #261f19;
+  --cockpit-2: #1b1612;
+  --field-1: #241e18;
+  --field-2: #1a1611;
+  --balloon: #221c17eb;
+  --strip: #1f1a15;
   --crimson: #ff4d4f;
   --amber: #ffb547;
   --amber-ink: #ffb547;
-  --sun: #9fb4d6;
-  --frame: #05070a;
-  --marking: #e8ecf2;
-  --plane: #c9d3e3;
+  --sun: #f3d9a4;
+  --frame: #080605;
+  --marking: #f1e9de;
+  --plane: #e2d6c6;
   --glow: 1;
   --lamps: 1;
-  --panel-shadow: 0 12px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --panel-shadow: 0 12px 30px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 236 210 / 0.06);
   color-scheme: dark;
 }
 
