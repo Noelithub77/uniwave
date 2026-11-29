@@ -1,0 +1,9 @@
+node_modules
+dist
+.output
+.wrangler
+.tanstack
+.env
+.dev.vars
+*.log
+.voices-cache

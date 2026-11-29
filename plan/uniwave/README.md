@@ -1,0 +1,24 @@
+# Uniwave build plan
+
+Round 2 of the Scaler × Wispr Flow hackathon, theme: public infrastructure and civic services.
+Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, then public), YouTube demo film (≤ 3 min, HyperFrames in `~/Nocs/video/projects/uniwave`), PDF pitch deck (`~/Nocs/ppt/projects/uniwave`), optional Docker image.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Look | Comic strip layout: tower, cockpit and runway panels left to right, the Uniwave strip under them **[chosen]**. Rounded soft panels, fine-line SVG drawings animated with GSAP, no halftone, hard shadows or thick borders (neo-brutalism rejected). Light theme with a night tower dark theme. |
+| Fonts | Nunito for everything (wordmark included, no italic switch) + JetBrains Mono for numbers. Playfair rejected. |
+| Colour | Day to night arc **[chosen]**: lighting follows the stakes. Calm scenes in pastel daylight (page `#FFFCF7`, ink `#373B48`, tower mint, cockpit blue, runway sand, sky gradients and soft shadows), tension in golden hour, the masked-audio scene and the dark theme in night ops (slate `#151A24`, glowing runway and stop-bar lights). Signals only: crimson for contradiction, amber for missing or unreadable, tuned per light. |
+| Logo | A · Merge: ink tile, paper and crimson waves braid then fuse into one flat line. Wordmark in Nunito 900. |
+| Engine indicator | Behind an info menu, never a visible pill (see `AGENTS.md`). |
+| Voices | Cloudflare Workers AI `@cf/deepgram/aura-2-en`, generated once by script and committed as static clips with a VHF filter applied at runtime. |
+| Voice auth | Official `cloudflare` TypeScript SDK with `CLOUDFLARE_API_TOKEN`, else the cf CLI's stored login token. `cf ai run` (1.0.0-rc.6) returns `{}` for binary TTS output, so it can't be used. |
+| GitHub | Private repo until done, then flip public. |
+| Docker | Last, built and smoke-tested on GitHub Actions (no local Docker). |
+
+## Weeds raised
+
+- `cf ai run` silently drops binary model output (returns `{}`): worked around with REST.
+- Docker not installed locally: verification moved to GitHub Actions.
+- Aura-2 has no Indian-English voice, so accents are approximated with voice choice, not true Indian accents.
