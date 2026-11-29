@@ -30,6 +30,8 @@ export interface ClearanceElement {
   display: string
   /** Indexes into the source words, so masks and replays can find the spoken span. */
   words: number[]
+  /** Set when the words were a near miss snapped to ICAO phraseology, such as "light up and wait". */
+  heardAs?: string
 }
 
 export interface ElementResult {

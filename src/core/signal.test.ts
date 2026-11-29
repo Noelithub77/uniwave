@@ -3,13 +3,15 @@ import { detectMasks } from './signal'
 
 const SR = 16000
 
-/** A voice-like buzz: a 140 Hz fundamental with falling harmonics and a slow syllable envelope. */
+/** A voice-like buzz: a gliding 140 Hz fundamental (speech pitch never holds still), falling harmonics, syllable envelope. */
 function voice(seconds: number, gain = 0.3): Float32Array {
   const out = new Float32Array(Math.round(seconds * SR))
+  let phase = 0
   for (let i = 0; i < out.length; i++) {
     const t = i / SR
+    phase += (2 * Math.PI * (140 + 25 * Math.sin(2 * Math.PI * 1.5 * t))) / SR
     let s = 0
-    for (let h = 1; h <= 20; h++) s += Math.sin(2 * Math.PI * 140 * h * t + h) / h
+    for (let h = 1; h <= 20; h++) s += Math.sin(h * phase + h) / h
     out[i] = gain * 0.4 * s * (0.6 + 0.4 * Math.sin(2 * Math.PI * 4 * t))
   }
   return out

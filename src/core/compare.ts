@@ -6,8 +6,9 @@ import type { ClearanceElement, Comparison, ElementResult, Mask, Overall, Word }
 export function applyMasks(words: Word[], masks: Mask[]): Word[] {
   if (!masks.length) return words
   return words.map((w) => {
-    if (w.start === undefined || w.end === undefined) return w
-    const hit = masks.some((m) => w.start! < m.end && w.end! > m.start)
+    const { start, end } = w
+    if (start === undefined || end === undefined) return w
+    const hit = masks.some((m) => start < m.end && end > m.start)
     return hit ? { ...w, masked: true } : w
   })
 }

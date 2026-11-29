@@ -14,11 +14,14 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 | Engine indicator | Behind an info menu, never a visible pill (see `AGENTS.md`). |
 | Voices | Cloudflare Workers AI `@cf/deepgram/aura-2-en`, generated once by script and committed as static clips with a VHF filter applied at runtime. |
 | Voice auth | Official `cloudflare` TypeScript SDK with `CLOUDFLARE_API_TOKEN`, else the cf CLI's stored login token. `cf ai run` (1.0.0-rc.6) returns `{}` for binary TTS output, so it can't be used. |
+| Speech to text | Lite `@cf/openai/whisper` everywhere (story clips and live mic) **[chosen]**. Never primed with the expected clearance, which would recreate expectation bias. Near-miss phraseology ("light up and wait") snaps to ICAO wording and is shown as heard. |
+| Latency and limits | Story scenes play precomputed clips, transcripts and masks, so they cost nothing at runtime. Live mic acts on browser Web Speech interim results at once; Whisper confirms about a second later on a capped clip. A quota or network error falls back to the browser result silently. |
 | GitHub | Private repo until done, then flip public. |
 | Docker | Last, built and smoke-tested on GitHub Actions (no local Docker). |
 
 ## Weeds raised
 
 - `cf ai run` silently drops binary model output (returns `{}`): worked around with REST.
+- `cloudflare` SDK 7.3.0 `client.ai.run` URL-encodes the slashes in model names and gets a 400: worked around with `client.post` on the raw path.
 - Docker not installed locally: verification moved to GitHub Actions.
 - Aura-2 has no Indian-English voice, so accents are approximated with voice choice, not true Indian accents.

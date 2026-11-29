@@ -20,7 +20,7 @@ const TELEPHONY: Array<[string[], string, string]> = [
 
 const NATO: Record<string, string> = {
   alpha: 'A', alfa: 'A', bravo: 'B', charlie: 'C', delta: 'D', echo: 'E', foxtrot: 'F', golf: 'G',
-  hotel: 'H', india: 'I', juliet: 'J', juliett: 'J', kilo: 'K', lima: 'L', mike: 'M', november: 'N',
+  hotel: 'H', india: 'I', juliet: 'J', charley: 'C', juliett: 'J', kilo: 'K', lima: 'L', mike: 'M', november: 'N',
   oscar: 'O', papa: 'P', quebec: 'Q', romeo: 'R', sierra: 'S', tango: 'T', uniform: 'U', victor: 'V',
   whiskey: 'W', whisky: 'W', xray: 'X', yankee: 'Y', zulu: 'Z',
 }
@@ -49,6 +49,46 @@ const VERTICAL: Record<string, string> = {
   climb: 'climb', climbing: 'climb', descend: 'descend', descending: 'descend', descent: 'descend',
 }
 const SIDES: Record<string, string> = { left: 'L', right: 'R', center: 'C' }
+
+/**
+ * Phraseology is a closed vocabulary, so a near miss from speech-to-text ("hulled short",
+ * "light up and wait") can be snapped back, deterministically and visibly. Only multi-word
+ * phrases with an exact anchor word snap, and a real but different verb ("cross") never does.
+ */
+const ANCHORS = new Set(['short', 'up', 'and', 'wait', 'takeoff', 'take', 'off', 'land', 'around', 'position'])
+const VERBS = new Set(['cross', 'crossing', 'hold', 'holding', 'line', 'lining', 'cleared', 'go', 'going', 'continue'])
+
+function soundKey(w: string): string {
+  const k = w.toLowerCase().replace(/gh/g, '').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/d/g, 't')
+  return (k[0] + k.slice(1).replace(/[aeiouy]/g, '')).replace(/(.)+/g, '$1')
+}
+
+function distance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]
+    row[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j]
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = tmp
+    }
+  }
+  return row[b.length]
+}
+
+function snapAction(tokens: Token[], i: number): (typeof ACTIONS)[number] | undefined {
+  return ACTIONS.find(([phrase]) => {
+    if (phrase.length < 2) return false
+    const win = tokens.slice(i, i + phrase.length)
+    if (win.length < phrase.length || win.some((t) => t.number !== undefined)) return false
+    if (!win.some((t, k) => t.text === phrase[k] && ANCHORS.has(t.text))) return false
+    if (VERBS.has(win[0].text) && win[0].text !== phrase[0]) return false
+    const a = win.map((t) => soundKey(t.text)).join('')
+    const b = phrase.map(soundKey).join('')
+    return distance(a, b) <= Math.max(1, Math.floor(b.length * 0.3))
+  })
+}
 
 function wordsOf(tokens: Token[], from: number, to: number): number[] {
   return [...new Set(tokens.slice(from, to).flatMap((t) => t.words))]
@@ -90,12 +130,14 @@ export function parseClearance(input: string | Word[]): { elements: ClearanceEle
       continue
     }
 
-    const act = ACTIONS.find(([p]) => matchAt(tokens, i, p))
+    const exact = ACTIONS.find(([p]) => matchAt(tokens, i, p))
+    const act = exact ?? snapAction(tokens, i)
     if (act) {
       const end = i + act[0].length
       const crossOk = act[1] !== 'cross' || ['runway', 'the'].includes(tokens[end]?.text ?? '')
       if (crossOk) {
         add('action', act[1], act[2], i, end)
+        if (!exact) found.get('action')!.heardAs = tokens.slice(i, end).map((t) => t.text).join(' ')
         i = end - 1
         continue
       }

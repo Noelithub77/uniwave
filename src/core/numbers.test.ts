@@ -26,3 +26,19 @@ describe('spoken ICAO numbers', () => {
     expect(values('IndiGo three two zero one, two three, hold short')).toMatchObject({ callsign: 'IGO3201', action: 'hold-short' })
   })
 })
+
+describe('phraseology snapping', () => {
+  it.each([
+    ['Light up and wait runway, 2-3 Indigo 3-2-01.', 'line-up-wait', 'light up and wait'],
+    ['wind up and wait, runway 23', 'line-up-wait', 'wind up and wait'],
+    ['Hulled short runway 23', 'hold-short', 'hulled short'],
+  ])('%s', (text, value, heardAs) => {
+    const action = parseClearance(text).elements.find((e) => e.kind === 'action')
+    expect(action).toMatchObject({ value, heardAs })
+  })
+
+  it('never snaps a real, different verb into hold short', () => {
+    const action = parseClearance('cross short runway 23').elements.find((e) => e.kind === 'action')
+    expect(action?.value).not.toBe('hold-short')
+  })
+})

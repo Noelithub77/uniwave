@@ -8,6 +8,8 @@ import type { Mask, MaskReason } from './types'
  */
 const FRAME = 1024
 const HOP = 512
+/** Carrier beat notes sit above most voice fundamentals; low sustained vowels would look like lines below this. */
+const LINE_LO = 700
 
 function fftMag(frame: Float32Array): Float32Array {
   const n = frame.length
@@ -45,15 +47,15 @@ export interface FrameStats {
   time: number
   rms: number
   clipped: number
-  /** Energy in the strongest narrow peak divided by the band's total energy. */
-  tonality: number
+  /** Band energy share per bin (700 to 3400 Hz), smoothed over three bins. */
+  band: Float32Array
 }
 
 export function analyse(samples: Float32Array, sampleRate: number): FrameStats[] {
   const out: FrameStats[] = []
   const win = new Float32Array(FRAME)
   for (let i = 0; i < FRAME; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (FRAME - 1))
-  const lo = Math.floor((300 * FRAME) / sampleRate)
+  const lo = Math.floor((LINE_LO * FRAME) / sampleRate)
   const hi = Math.ceil((3400 * FRAME) / sampleRate)
   for (let start = 0; start + FRAME <= samples.length; start += HOP) {
     const frame = new Float32Array(FRAME)
@@ -67,44 +69,52 @@ export function analyse(samples: Float32Array, sampleRate: number): FrameStats[]
     }
     const mag = fftMag(frame)
     let total = 0
-    let peak = 0
+    for (let k = lo; k <= hi; k++) total += mag[k] * mag[k]
+    const band = new Float32Array(hi - lo + 1)
     for (let k = lo; k <= hi; k++) {
-      const e = mag[k] * mag[k]
-      total += e
-      const local = e + (mag[k - 1] ?? 0) ** 2 + (mag[k + 1] ?? 0) ** 2
-      if (local > peak) peak = local
+      const e = mag[k] ** 2 + mag[k - 1] ** 2 + mag[k + 1] ** 2
+      band[k - lo] = total > 0 ? e / total : 0
     }
-    out.push({
-      time: start / sampleRate,
-      rms: Math.sqrt(sum / FRAME),
-      clipped: clipped / FRAME,
-      tonality: total > 0 ? peak / total : 0,
-    })
+    out.push({ time: start / sampleRate, rms: Math.sqrt(sum / FRAME), clipped: clipped / FRAME, band })
   }
   return out
 }
 
 export interface MaskOptions {
-  /** Share of band energy in one narrow peak that counts as a carrier tone. Voiced speech sits well below. */
-  tonality?: number
+  /** Minimum band share a line must hold in every frame of the window. */
+  lineShare?: number
+  /** Frames a line must hold one frequency: speech harmonics glide, a heterodyne carrier does not. */
+  holdFrames?: number
   minRms?: number
   minDuration?: number
   pad?: number
 }
 
 export function detectMasks(samples: Float32Array, sampleRate: number, opts: MaskOptions = {}): Mask[] {
-  const { tonality = 0.6, minRms = 0.02, minDuration = 0.08, pad = 0.06 } = opts
+  const { lineShare = 0.12, holdFrames = 12, minRms = 0.02, minDuration = 0.08, pad = 0.06 } = opts
   const frames = analyse(samples, sampleRate)
   const frameDur = FRAME / sampleRate
-  const flagged: Array<{ start: number; end: number; reason: MaskReason }> = []
-  for (const f of frames) {
-    const reason: MaskReason | null =
-      f.clipped >= 0.01 ? 'clipping' : f.rms >= minRms && f.tonality >= tonality ? 'overlap' : null
-    if (!reason) continue
+  const reasons: Array<MaskReason | null> = frames.map((f) => (f.clipped >= 0.01 ? 'clipping' : null))
+  for (let i = 0; i + holdFrames <= frames.length; i++) {
+    const win = frames.slice(i, i + holdFrames)
+    if (win.some((f) => f.rms < minRms)) continue
+    const bins = win[0].band.length
+    let best = 0
+    for (let k = 0; k < bins; k++) {
+      let m = Infinity
+      for (const f of win) m = Math.min(m, f.band[k])
+      if (m > best) best = m
+    }
+    if (best >= lineShare) for (let j = i; j < i + holdFrames; j++) reasons[j] ??= 'overlap'
+  }
+  const flagged: Mask[] = []
+  frames.forEach((f, i) => {
+    const reason = reasons[i]
+    if (!reason) return
     const last = flagged[flagged.length - 1]
     if (last && last.reason === reason && f.time <= last.end) last.end = f.time + frameDur
     else flagged.push({ start: f.time, end: f.time + frameDur, reason })
-  }
+  })
   return flagged
     .filter((m) => m.end - m.start >= minDuration)
     .map((m) => ({ start: Math.max(0, m.start - pad), end: m.end + pad, reason: m.reason }))
