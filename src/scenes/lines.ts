@@ -28,9 +28,8 @@ export const VOICES: Record<string, Voice> = {
   'Teterboro Tower': { name: 'Charon', accent: 'New York American English' },
   'Piper 71MC': { name: 'Achird', accent: 'American English' },
   'Sydney Tower': { name: 'Aoede', accent: 'Australian English' },
-  'Qantas 1': { name: 'Alnilam', accent: 'Australian English' },
-  'Santa Maria Approach': { name: 'Algieba', accent: 'Portuguese-accented English' },
-  'Second aircraft': { name: 'Iapetus', accent: 'British English' },
+  'Singapore 231': { name: 'Alnilam', accent: 'Singaporean English' },
+  'Santa Maria Tower': { name: 'Algieba', accent: 'Portuguese-accented English' },
   'Independent Air 1851': { name: 'Sadaltager', accent: 'American English' },
 }
 
@@ -38,8 +37,8 @@ export const VOICES: Record<string, Voice> = {
 export const ON_FREQUENCY: Record<string, string[]> = {
   'Ahmedabad Tower': ['IGO3201', 'AKJ117'],
   'Teterboro Tower': ['PIPER71MC'],
-  'Sydney Tower': ['QFA1'],
-  'Santa Maria Approach': ['IDN1851', 'BAW42'],
+  'Sydney Tower': ['SIA231'],
+  'Santa Maria Tower': ['IDN1851'],
 }
 
 export const LINES: Line[] = [
@@ -64,21 +63,13 @@ export const LINES: Line[] = [
   },
   { id: 'mask-sayagain', speaker: 'tower', station: 'Ahmedabad Tower', text: 'IndiGo three two zero one, say again.' },
   { id: 'mask-clear', speaker: 'pilot', station: 'IndiGo 3201', text: 'Line up and wait runway two three, IndiGo three two zero one.' },
-  // Case files
+  // Case files, simplified from the investigation reports: NTSB AAR-10/05, ATSB AO-2020-011, DGAC Portugal 1989
   { id: 'hudson-tower', speaker: 'tower', station: 'Teterboro Tower', text: 'Piper seven one mike charlie, contact Newark one two seven point eight five.' },
   { id: 'hudson-pilot', speaker: 'pilot', station: 'Piper 71MC', text: 'One two seven point eight, Piper seven one mike charlie.' },
-  { id: 'sydney-tower', speaker: 'tower', station: 'Sydney Tower', text: 'Qantas one, go around, turn right heading two seven zero.' },
-  { id: 'sydney-pilot', speaker: 'pilot', station: 'Qantas 1', text: 'Going around, heading two seven zero, Qantas one.' },
-  { id: 'azores-tower', speaker: 'tower', station: 'Santa Maria Approach', text: 'Independent Air eighteen fifty-one, descend to three thousand feet.' },
-  { id: 'azores-other', speaker: 'other', station: 'Second aircraft', text: 'Santa Maria, Speedbird four two, with you.' },
-  {
-    id: 'azores-pilot',
-    speaker: 'pilot',
-    station: 'Independent Air 1851',
-   
-    text: 'Descend to two thousand feet, Independent Air eighteen fifty-one.',
-    stepOn: { line: 'azores-other', words: [2, 4] },
-  },
+  { id: 'sydney-tower', speaker: 'tower', station: 'Sydney Tower', text: 'Singapore two three one, go around, turn right heading two seven zero.' },
+  { id: 'sydney-pilot', speaker: 'pilot', station: 'Singapore 231', text: 'Going around, heading two seven zero, Singapore two three one.' },
+  { id: 'azores-tower', speaker: 'tower', station: 'Santa Maria Tower', text: 'Independent Air eighteen fifty-one, cleared to three thousand feet.' },
+  { id: 'azores-pilot', speaker: 'pilot', station: 'Independent Air 1851', text: 'Cleared to two thousand feet, Independent Air eighteen fifty-one.' },
 ]
 
 export const lineById = (id: string): Line => {

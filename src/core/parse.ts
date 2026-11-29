@@ -10,6 +10,7 @@ const TELEPHONY: Array<[string[], string, string]> = [
   [['spice', 'jet'], 'SEJ', 'SpiceJet'],
   [['vistara'], 'VTI', 'Vistara'],
   [['qantas'], 'QFA', 'Qantas'],
+  [['singapore'], 'SIA', 'Singapore'],
   [['jetstar'], 'JST', 'Jetstar'],
   [['speedbird'], 'BAW', 'Speedbird'],
   [['emirates'], 'UAE', 'Emirates'],

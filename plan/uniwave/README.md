@@ -12,6 +12,7 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 | Narration | Captions only, written in word by word **[chosen]**. Voices are kept for the radio calls. AI narration dropped: Gemini's daily cap, ElevenLabs' free API limits and no fitting Indian voice. |
 | Start | The story starts itself 3 s after the page loads, shown by a ring around the Play button that fills once. Activity no longer resets it. Browsers hold sound until the first tap, so it plays silently with drawn mouth and wave movement until then, and the sound button reads "Tap for sound". |
 | Your turn | The scripted line plays by itself after a 5 s cooldown. |
+| Incidents | Told short and true to the reports: place, year, what changed, lives lost. New York 2009 (NTSB AAR-10/05, 127.85 read back as 127.8, 9 died), Sydney 2020 (ATSB AO-2020-011, Singapore 231 left out "right" and turned left), Azores 1989 (Independent Air 1851, 3,000 ft read back as 2,000, 144 died), Adelaide 2016 (ATSB AO-2016-102, clipped "hold short" heard as cross). The earlier Qantas callsign and the second plane stepping on the Azores call were wrong and are fixed. |
 | Pace | Same as the allpyq demo film: a caption word every 0.16 s, a 0.14 s breath after each phrase, and the story moves on once the last word lands. No holds after a screen has been read. |
 | Frame | The whole stage fits one screen with no scroll: the scene shrinks to the height left over, and the mic sits beside the caption. |
 | Fonts | Nunito for everything (wordmark included, no italic switch) + JetBrains Mono for numbers. Playfair rejected. |
@@ -41,3 +42,4 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 - The dev page never hydrated because Vite served React's CommonJS `jsx-runtime` raw: fixed with `optimizeDeps.include`.
 - On Windows a dev server spawned through a shell wrapper outlived its parent and kept port 3000, so the next one drifted to 3001: fixed with `strictPort` and by loading the cf token inside `vite.config.ts`.
 - Files mix LF and CRLF endings with no `.gitattributes`, and Python on Windows silently writes CRLF, turning small edits into whole-file diffs. Open: proposed fix is a `.gitattributes` with `* text=auto eol=lf` and a one-time renormalise.
+- The Sydney and Azores clips still hold the old audio (Qantas callsign, a stepped-on altitude) because both Gemini keys hit their daily cap. Open: run `pnpm voices` after the reset (about 1:30 pm IST), delete `public/voices/azores-other.mp3`, then update the two beats in `src/scenes/story.test.ts`.

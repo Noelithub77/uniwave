@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkReadback } from './compare'
-import type { ElementKind, Verdict, Word } from './types'
+import type { ElementKind, Verdict } from './types'
 
 const verdicts = (c: ReturnType<typeof checkReadback>) =>
   Object.fromEntries(c.results.map((r) => [r.kind, r.verdict])) as Partial<Record<ElementKind, Verdict>>
@@ -25,28 +25,15 @@ describe('the four investigations', () => {
   })
 
   it('Sydney 2020: a correct heading without its turn direction is missing, not fine', () => {
-    const c = checkReadback('Qantas one, go around, turn right heading two seven zero.', 'Going around, heading two seven zero, Qantas one.')
+    const c = checkReadback('Singapore two three one, go around, turn right heading two seven zero.', 'Going around, heading two seven zero, Singapore two three one.')
     expect(verdicts(c)).toMatchObject({ heading: 'agrees', turn: 'missing' })
     expect(c.overall).toBe('check')
   })
 
-  it('Santa Maria 1989: a masked altitude is unreadable even if the text looks clean', () => {
-    const readback: Word[] = [
-      { text: 'Descend', start: 0.0, end: 0.4 },
-      { text: 'two', start: 0.5, end: 0.8 },
-      { text: 'thousand', start: 0.8, end: 1.2 },
-      { text: 'feet,', start: 1.2, end: 1.4 },
-      { text: 'Independent', start: 1.6, end: 2.1 },
-      { text: 'Air', start: 2.1, end: 2.3 },
-      { text: 'eighteen', start: 2.3, end: 2.7 },
-      { text: 'fifty-one.', start: 2.7, end: 3.1 },
-    ]
-    const c = checkReadback('Independent Air eighteen fifty-one, descend to three thousand feet.', readback, [
-      { start: 0.45, end: 1.3, reason: 'overlap' },
-    ])
-    expect(verdicts(c)).toMatchObject({ altitude: 'unreadable', vertical: 'agrees', callsign: 'agrees' })
-    // Without the mask the same words are a plain contradiction.
-    expect(verdicts(checkReadback('descend to three thousand feet', readback)).altitude).toBe('contradicts')
+  it('Santa Maria 1989: three thousand read back as two thousand is a contradiction', () => {
+    const c = checkReadback('Independent Air eighteen fifty-one, cleared to three thousand feet.', 'Cleared to two thousand feet, Independent Air eighteen fifty-one.')
+    expect(verdicts(c)).toMatchObject({ altitude: 'contradicts', callsign: 'agrees' })
+    expect(c.results.find((r) => r.kind === 'altitude')?.heard?.display).toBe('2,000 ft')
   })
 })
 

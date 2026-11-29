@@ -21,7 +21,7 @@ function overallOf(results: ElementResult[]): Overall {
 
 /**
  * Compares what the controller said with what the pilot read back, detail by detail.
- * A detail under masked audio is unreadable, never guessed: that is the Santa Maria lesson.
+ * A detail under masked audio is unreadable, never guessed.
  */
 export function compareElements(
   expected: ClearanceElement[],

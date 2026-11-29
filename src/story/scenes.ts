@@ -123,7 +123,7 @@ export const SCENES: Scene[] = [
       const said = await d.say('azores-tower', s)
       await d.wait(0.3, s)
       await d.say('azores-pilot', s)
-      d.check(said, 'azores-pilot', 'Santa Maria Approach')
+      d.check(said, 'azores-pilot', 'Santa Maria Tower')
       await d.wait(2, s)
     },
   },
