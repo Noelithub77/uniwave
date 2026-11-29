@@ -11,9 +11,9 @@ import Cloudflare from 'cloudflare'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { detectMasks } from '../src/core/signal.ts'
+import { cfToken } from './cf-auth.ts'
 import type { Mask, Word } from '../src/core/types.ts'
 import { LINES, VOICES, lineById, type Line } from '../src/scenes/lines.ts'
 
@@ -29,21 +29,7 @@ const TTS_MODEL = 'gemini-3.8-flash-tts'
 
 if (existsSync(join(ROOT, '.env'))) process.loadEnvFile(join(ROOT, '.env'))
 
-function token(): string {
-  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN
-  const candidates = [
-    process.env.APPDATA && join(process.env.APPDATA, 'xdg.config', 'cloudflare', 'config', 'default.json'),
-    join(homedir(), '.config', 'cloudflare', 'config', 'default.json'),
-  ].filter((p): p is string => Boolean(p))
-  for (const p of candidates) {
-    if (!existsSync(p)) continue
-    const parsed: unknown = JSON.parse(readFileSync(p, 'utf8'))
-    if (parsed && typeof parsed === 'object' && 'oauth_token' in parsed && typeof parsed.oauth_token === 'string') return parsed.oauth_token
-  }
-  throw new Error('No Cloudflare token: set CLOUDFLARE_API_TOKEN or run `cf auth login`.')
-}
-
-const client = new Cloudflare({ apiToken: token() })
+const client = new Cloudflare({ apiToken: cfToken() })
 
 /** `client.ai.run` (SDK 7.3.0) URL-encodes the slashes in model names and gets a 400, so post the path directly. */
 const run = (account: string, model: string, body: Record<string, unknown>) =>

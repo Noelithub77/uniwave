@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uniwave",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": { "enabled": true },
+  // Speech to text for live readbacks (lite Whisper).
+  "ai": { "binding": "AI" },
+  // Caps live transcription per visitor so a demo can't drain the daily Workers AI allowance.
+  "ratelimits": [{ "name": "STT_LIMIT", "namespace_id": "1201", "simple": { "limit": 20, "period": 60 } }]
+}

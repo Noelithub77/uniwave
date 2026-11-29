@@ -1,0 +1,136 @@
+/*
+ * The day to night arc. Lighting follows the stakes: calm scenes in pastel daylight, tension in
+ * golden hour, masked audio and the dark theme at night. Set `data-light` on any ancestor; every
+ * colour is a registered property, so a change of light fades instead of snapping.
+ * Framework free, shared by the app, the film and the deck.
+ */
+@property --page-1 { syntax: '<color>'; inherits: true; initial-value: #fffcf7; }
+@property --page-2 { syntax: '<color>'; inherits: true; initial-value: #fff4e6; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #373b48; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #6b6f7a; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #e8e2d8; }
+@property --sky-1 { syntax: '<color>'; inherits: true; initial-value: #bfe0f5; }
+@property --sky-2 { syntax: '<color>'; inherits: true; initial-value: #fff1dc; }
+@property --ground-1 { syntax: '<color>'; inherits: true; initial-value: #cfe9d6; }
+@property --ground-2 { syntax: '<color>'; inherits: true; initial-value: #b9ddc4; }
+@property --tarmac { syntax: '<color>'; inherits: true; initial-value: #e6ded0; }
+@property --tower-1 { syntax: '<color>'; inherits: true; initial-value: #e9faf0; }
+@property --tower-2 { syntax: '<color>'; inherits: true; initial-value: #d3f1df; }
+@property --cockpit-1 { syntax: '<color>'; inherits: true; initial-value: #eef5ff; }
+@property --cockpit-2 { syntax: '<color>'; inherits: true; initial-value: #d9e8ff; }
+@property --field-1 { syntax: '<color>'; inherits: true; initial-value: #fff9f0; }
+@property --field-2 { syntax: '<color>'; inherits: true; initial-value: #f8ebd8; }
+@property --balloon { syntax: '<color>'; inherits: true; initial-value: #ffffffeb; }
+@property --strip { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --crimson { syntax: '<color>'; inherits: true; initial-value: #c9463d; }
+@property --amber { syntax: '<color>'; inherits: true; initial-value: #d9a000; }
+@property --amber-ink { syntax: '<color>'; inherits: true; initial-value: #8f6a00; }
+@property --sun { syntax: '<color>'; inherits: true; initial-value: #ffe2b0; }
+@property --frame { syntax: '<color>'; inherits: true; initial-value: #373b48; }
+@property --marking { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --plane { syntax: '<color>'; inherits: true; initial-value: #373b48; }
+@property --glow { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+@property --lamps { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root,
+[data-light='day'] {
+  --page-1: #fffcf7;
+  --page-2: #fff4e6;
+  --ink: #373b48;
+  --muted: #6b6f7a;
+  --rule: #e8e2d8;
+  --sky-1: #bfe0f5;
+  --sky-2: #fff1dc;
+  --ground-1: #cfe9d6;
+  --ground-2: #b9ddc4;
+  --tarmac: #e6ded0;
+  --tower-1: #e9faf0;
+  --tower-2: #d3f1df;
+  --cockpit-1: #eef5ff;
+  --cockpit-2: #d9e8ff;
+  --field-1: #fff9f0;
+  --field-2: #f8ebd8;
+  --balloon: #ffffffeb;
+  --strip: #ffffff;
+  --crimson: #c9463d;
+  --amber: #d9a000;
+  --amber-ink: #8f6a00;
+  --sun: #ffe2b0;
+  --frame: #373b48;
+  --marking: #ffffff;
+  --plane: #373b48;
+  --glow: 0.5;
+  --lamps: 0;
+  --panel-shadow: 0 10px 26px rgb(55 59 72 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+[data-light='golden'] {
+  --page-1: #fff3e4;
+  --page-2: #fbe3cf;
+  --ink: #3b2f33;
+  --muted: #8a6f68;
+  --rule: #ebd3c0;
+  --sky-1: #f7b98a;
+  --sky-2: #fce3c4;
+  --ground-1: #d9c9a3;
+  --ground-2: #c7b386;
+  --tarmac: #b9a894;
+  --tower-1: #ffe7cf;
+  --tower-2: #fad3b4;
+  --cockpit-1: #ffe9d6;
+  --cockpit-2: #f6cdb8;
+  --field-1: #fff0dc;
+  --field-2: #f3dcc0;
+  --balloon: #fffaf4f0;
+  --strip: #fff8f0;
+  --crimson: #c8102e;
+  --amber: #b87400;
+  --amber-ink: #8a5700;
+  --sun: #ffd27a;
+  --frame: #3b2f33;
+  --marking: #fff6ea;
+  --plane: #3b2f33;
+  --glow: 0.9;
+  --lamps: 0.3;
+  --panel-shadow: 0 12px 28px rgb(120 60 30 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+[data-light='night'] {
+  --page-1: #151a24;
+  --page-2: #0d1118;
+  --ink: #e8ecf2;
+  --muted: #8e98a8;
+  --rule: #263042;
+  --sky-1: #1e2a3d;
+  --sky-2: #33435c;
+  --ground-1: #121821;
+  --ground-2: #0e131a;
+  --tarmac: #222a36;
+  --tower-1: #1b2430;
+  --tower-2: #141b25;
+  --cockpit-1: #1a2233;
+  --cockpit-2: #131a27;
+  --field-1: #1c2129;
+  --field-2: #14181f;
+  --balloon: #181f2aeb;
+  --strip: #161d28;
+  --crimson: #ff4d4f;
+  --amber: #ffb547;
+  --amber-ink: #ffb547;
+  --sun: #9fb4d6;
+  --frame: #05070a;
+  --marking: #e8ecf2;
+  --plane: #c9d3e3;
+  --glow: 1;
+  --lamps: 1;
+  --panel-shadow: 0 12px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+[data-light] {
+  transition-property: --page-1, --page-2, --ink, --muted, --rule, --sky-1, --sky-2, --ground-1, --ground-2, --tarmac,
+    --tower-1, --tower-2, --cockpit-1, --cockpit-2, --field-1, --field-2, --balloon, --strip, --crimson, --amber,
+    --amber-ink, --sun, --frame, --marking, --plane, --glow, --lamps;
+  transition-duration: 1.6s;
+  transition-timing-function: ease-in-out;
+}

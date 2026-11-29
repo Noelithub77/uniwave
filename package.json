@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "node scripts/with-cf.ts vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "voices": "node scripts/voices.ts",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "vite build && node scripts/with-cf.ts wrangler deploy",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
