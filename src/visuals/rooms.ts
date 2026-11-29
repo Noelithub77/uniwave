@@ -24,7 +24,6 @@ export function towerRoom(id = 'tw'): string {
     <g stroke="var(--tower-2)" stroke-width="10"><path d="M128 40 L120 230"/><path d="M230 40 V230"/><path d="M332 40 L340 230"/></g>
     <path d="M0 40 L460 40 L430 230 L30 230 Z" fill="none" stroke="var(--tower-2)" stroke-width="12" stroke-linejoin="round"/>
     <rect y="0" width="460" height="40" fill="var(--tower-2)"/>
-    <g opacity=".85"><path d="M300 150 l14 -3 l1.6 2.4 l-14 4.6 z" fill="var(--plane)"/></g>
   </g>`
 }
 

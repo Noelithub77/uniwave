@@ -5,7 +5,7 @@ import { SCENES } from '../story/scenes'
 import { CaptionView } from './CaptionView'
 import { Mark } from './Mark'
 import { Sandbox } from './Sandbox'
-import { SceneView } from './SceneView'
+import { SCENE, SceneView } from './SceneView'
 import { Scenery } from './Scenery'
 import { DirectorContext, useDirector, useStage } from './hooks'
 import { Cue } from './Talk'
@@ -14,6 +14,7 @@ import { TopBar, type Theme } from './TopBar'
 const FIELD_LABEL: Record<Field, string> = { runway: 'Runway', hudson: 'New York', sydney: 'Sydney', azores: 'Azores' }
 const THEME_KEY = 'uniwave-theme'
 const AUTOSTART = 3
+const SCENE_RATIO = SCENE.width / SCENE.height
 
 export function Stage() {
   const [director] = useState(() => new Director(SCENES))
@@ -95,17 +96,22 @@ function Screen() {
   }, [d])
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 sm:py-5">
+    <main className="mx-auto grid h-dvh max-w-6xl grid-rows-[auto_minmax(180px,1fr)_auto] gap-3 px-4 py-3 sm:gap-4 sm:py-4">
       <TopBar theme={theme} onTheme={toggleTheme} />
-      <div className="relative">
-        <SceneView />
-        {!started && <Start />}
+      {/* The scene keeps its shape and shrinks to whatever height is left, so nothing needs a scroll. */}
+      <div className="min-h-0" style={{ containerType: 'size' }}>
+        <div className="relative mx-auto" style={{ width: `min(100cqw, ${SCENE_RATIO * 100}cqh)`, aspectRatio: SCENE_RATIO }}>
+          <SceneView />
+          {!started && <Start />}
+        </div>
       </div>
-      <div className="grid items-center gap-4 sm:grid-cols-[260px_minmax(0,1fr)] sm:gap-6">
+      <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6">
         <FieldInset />
-        <CaptionView />
+        <div className="grid min-w-0 gap-3">
+          <CaptionView />
+          <Actions />
+        </div>
       </div>
-      <Actions />
     </main>
   )
 }
@@ -128,10 +134,10 @@ function Actions() {
   const sandbox = useStage((s) => s.sandbox)
   const ended = useStage((s) => s.ended)
   if (sandbox) return <Sandbox />
-  if (!ended) return <div className="min-h-[112px]"><Cue /></div>
+  if (!ended) return <Cue />
   const free = d.scenes.findIndex((s) => s.id === 'sandbox')
   return (
-    <div className="flex min-h-[112px] flex-wrap items-center justify-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button type="button" onClick={() => d.goto(0)} className="flex h-12 items-center gap-2 rounded-full px-6 text-[16px] font-extrabold shadow-md" style={{ background: 'var(--ink)', color: 'var(--page-1)' }}>
         <IconRotateClockwise size={19} /> Watch again
       </button>

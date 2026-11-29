@@ -81,11 +81,11 @@ export function Cue() {
   const cue = useStage((s) => s.cue)
   if (!cue) return null
   return (
-    <section key={cue.key} className="soft flex items-center gap-4 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4" aria-label="Your turn">
+    <section key={cue.key} className="flex items-center gap-4" aria-label={`Say as ${cue.station}: ${cue.line}`}>
+      <TalkButton role="tower" deadline={cue.deadline} />
       <div className="min-w-0 flex-1">
-        <div className="text-[12px] font-extrabold text-muted">Say as {cue.station}</div>
-        <p className="mt-0.5 text-lg font-bold leading-snug sm:text-[22px]">{cue.line}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+          <span className="font-extrabold text-muted">Hold to talk, or Space</span>
           {cue.missing.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">
               <span className="text-amber-ink">Not heard</span>
@@ -101,7 +101,6 @@ export function Cue() {
           </button>
         </div>
       </div>
-      <TalkButton role="tower" deadline={cue.deadline} />
     </section>
   )
 }

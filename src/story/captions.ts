@@ -22,6 +22,19 @@ export const CAPTIONS = {
 
 export type CaptionId = keyof typeof CAPTIONS
 
-/** Seconds between words as a caption writes in, and how long it stays for a comfortable read. */
-export const WORD_STEP = 0.11
-export const readTime = (text: string) => 1.4 + text.split(' ').length * 0.3
+/**
+ * Caption pace, the same as the allpyq demo film: a word every 0.16 s with a 0.14 s breath after each
+ * phrase (about 300 words a minute), and the story moves on once the last word has landed.
+ */
+export const PACE = { start: 0.18, word: 0.16, pause: 0.14, after: 0.14 }
+
+/** When each word of a caption arrives, and when the caption has been read. */
+export function captionTimes(text: string): { words: Array<{ text: string; at: number }>; done: number } {
+  let t = PACE.start
+  const words = text.split(' ').map((w) => {
+    const at = t
+    t += PACE.word + (/[.,?:;!]$/.test(w) ? PACE.pause : 0)
+    return { text: w, at }
+  })
+  return { words, done: t + PACE.after }
+}

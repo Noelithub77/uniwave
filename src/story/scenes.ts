@@ -16,7 +16,7 @@ export const SCENES: Scene[] = [
     light: 'day',
     clips: [],
     async run(d, s) {
-      await d.wait(0.6, s)
+      await d.wait(0.3, s)
       await d.tell('hello', s)
       await d.tell('rule', s)
       await d.tell('what', s)
@@ -33,7 +33,7 @@ export const SCENES: Scene[] = [
       await d.wait(0.4, s)
       await d.say('quiet-pilot', s)
       d.check(said, 'quiet-pilot', 'Ahmedabad Tower')
-      await d.wait(1.2, s)
+      await d.wait(0.8, s)
       await d.tell('match', s)
     },
   },
@@ -78,7 +78,7 @@ export const SCENES: Scene[] = [
       await d.say('mask-clear', s)
       d.check(said, 'mask-clear', 'Ahmedabad Tower')
       d.set({ plane: 'lineup' })
-      await d.wait(2.4, s)
+      await d.wait(1.6, s)
     },
   },
   {
@@ -94,7 +94,7 @@ export const SCENES: Scene[] = [
       await d.wait(0.3, s)
       await d.say('hudson-pilot', s)
       d.check(said, 'hudson-pilot', 'Teterboro Tower')
-      await d.wait(3.2, s)
+      await d.wait(1.8, s)
     },
   },
   {
@@ -109,7 +109,7 @@ export const SCENES: Scene[] = [
       await d.wait(0.3, s)
       await d.say('sydney-pilot', s)
       d.check(said, 'sydney-pilot', 'Sydney Tower')
-      await d.wait(3.2, s)
+      await d.wait(1.8, s)
     },
   },
   {
@@ -124,7 +124,7 @@ export const SCENES: Scene[] = [
       await d.wait(0.3, s)
       await d.say('azores-pilot', s)
       d.check(said, 'azores-pilot', 'Santa Maria Approach')
-      await d.wait(3.4, s)
+      await d.wait(2, s)
     },
   },
   {
@@ -146,7 +146,7 @@ export const SCENES: Scene[] = [
       await d.wait(0.4, s)
       await d.say('verb-confirm', s)
       d.check(fix, 'verb-confirm', 'Ahmedabad Tower')
-      await d.wait(3, s)
+      await d.wait(1.6, s)
     },
   },
   {

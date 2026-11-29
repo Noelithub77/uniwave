@@ -8,8 +8,9 @@ import { Num } from './Num'
 import { useDirector, useFrame, useStage } from './hooks'
 import { Wave } from './Wave'
 
-const W = 1000
-const H = 460
+export const SCENE = { width: 1000, height: 460 }
+const W = SCENE.width
+const H = SCENE.height
 const LEFT = { x: 10, y: 30 }
 const RIGHT = { x: 530, y: 30 }
 const SCALE = SEAT.width / PERSON_BOX.width
@@ -50,8 +51,8 @@ export function SceneView() {
   const mouthY = LEFT.y + SEAT.y + 116 * SCALE
 
   return (
-    <div className="relative overflow-hidden rounded-[28px]" style={{ background: 'var(--page-2)', boxShadow: 'var(--panel-shadow)' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="The controller in the tower and the captain in the cockpit">
+    <div className="relative h-full overflow-hidden rounded-[28px]" style={{ background: 'var(--page-2)', boxShadow: 'var(--panel-shadow)' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block size-full" role="img" aria-label="The controller in the tower and the captain in the cockpit">
         <g ref={root} dangerouslySetInnerHTML={{ __html: html }} />
         <Wave x={290} y={mouthY - 60} width={420} height={120} />
       </svg>

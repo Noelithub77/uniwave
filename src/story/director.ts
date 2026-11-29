@@ -5,7 +5,7 @@ import type { ElementKind, Mask, Word } from '../core/types'
 import { clip, clipUrl, type ClipId } from '../scenes/clips'
 import { ON_FREQUENCY } from '../scenes/lines'
 import { Mic, type Engine, type Heard } from '../speech/mic'
-import { CAPTIONS, readTime, type CaptionId } from './captions'
+import { CAPTIONS, captionTimes, type CaptionId } from './captions'
 
 export type Light = 'day' | 'golden' | 'night'
 export type Field = 'runway' | 'hudson' | 'sydney' | 'azores'
@@ -275,10 +275,10 @@ export class Director {
     if (c && c.resolvedAt === undefined) this.set({ check: { ...c, resolvedAt: this.now() } })
   }
 
-  /** Writes a caption in and waits long enough to read it. It stays until the next one. */
+  /** Writes a caption in and waits until it has been read. It stays until the next one. */
   async tell(id: CaptionId, signal: AbortSignal) {
     this.show(id)
-    await this.wait(readTime(CAPTIONS[id]), signal)
+    await this.wait(captionTimes(CAPTIONS[id]).done, signal)
   }
 
   /** Writes a caption in without waiting, for one that rides over the action. */
