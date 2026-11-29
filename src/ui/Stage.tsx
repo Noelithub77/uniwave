@@ -5,16 +5,19 @@ import { SCENES } from '../story/scenes'
 import { CaptionView } from './CaptionView'
 import { Mark } from './Mark'
 import { Sandbox } from './Sandbox'
-import { SCENE, SceneView } from './SceneView'
+import { SceneView } from './SceneView'
 import { Scenery } from './Scenery'
 import { DirectorContext, useDirector, useStage } from './hooks'
 import { Cue } from './Talk'
 import { TopBar, type Theme } from './TopBar'
+import { STAGE } from '../visuals/stage'
 
 const FIELD_LABEL: Record<Field, string> = { runway: 'Runway', hudson: 'New York', sydney: 'Sydney', azores: 'Azores' }
 const THEME_KEY = 'uniwave-theme'
 const AUTOSTART = 3
-const SCENE_RATIO = SCENE.width / SCENE.height
+const SCENE_RATIO = STAGE.width / STAGE.height
+/** The page's widest content, `max-w-6xl`, so the scene's row never grows taller than the scene. */
+const MAX_WIDTH = 1152
 
 export function Stage() {
   const [director] = useState(() => new Director(SCENES))
@@ -96,20 +99,22 @@ function Screen() {
   }, [d])
 
   return (
-    <main className="mx-auto grid h-dvh max-w-6xl grid-rows-[auto_minmax(180px,1fr)_auto] gap-3 px-4 py-3 sm:gap-4 sm:py-4">
+    <main className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-4 py-3 sm:gap-4 sm:py-4">
       <TopBar theme={theme} onTheme={toggleTheme} />
-      {/* The scene keeps its shape and shrinks to whatever height is left, so nothing needs a scroll. */}
-      <div className="min-h-0" style={{ containerType: 'size' }}>
-        <div className="relative mx-auto" style={{ width: `min(100cqw, ${SCENE_RATIO * 100}cqh)`, aspectRatio: SCENE_RATIO }}>
-          <SceneView />
-          {!started && <Start />}
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 sm:gap-4">
+        {/* The scene keeps its shape and shrinks to the height left over, so nothing needs a scroll. */}
+        <div className="min-h-[180px] flex-1" style={{ containerType: 'size', maxHeight: `calc(min(100vw, ${MAX_WIDTH}px) / ${SCENE_RATIO} - 32px / ${SCENE_RATIO})` }}>
+          <div className="relative mx-auto" style={{ width: `min(100cqw, ${SCENE_RATIO * 100}cqh)`, aspectRatio: SCENE_RATIO }}>
+            <SceneView />
+            {!started && <Start />}
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6">
-        <FieldInset />
-        <div className="grid min-w-0 gap-3">
-          <CaptionView />
-          <Actions />
+        <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6">
+          <FieldInset />
+          <div className="grid min-w-0 gap-3">
+            <CaptionView />
+            <Actions />
+          </div>
         </div>
       </div>
     </main>

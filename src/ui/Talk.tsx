@@ -84,7 +84,8 @@ export function Cue() {
     <section key={cue.key} className="flex items-center gap-4" aria-label={`Say as ${cue.station}: ${cue.line}`}>
       <TalkButton role="tower" deadline={cue.deadline} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+        <p className="text-[17px] font-bold leading-snug sm:text-[20px]">{cue.line}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
           <span className="font-extrabold text-muted">Hold to talk, or Space</span>
           {cue.missing.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">

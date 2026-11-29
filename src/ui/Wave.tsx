@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { wavePaths } from '../visuals/wave'
+import { WAVE_DEFS, waveMarks, wavePaths, WAVE_STROKES } from '../visuals/wave'
 import { useDirector, useFrame, useStage } from './hooks'
 
 /**
@@ -19,7 +19,6 @@ export function Wave({ x, y, width, height }: { x: number; y: number; width: num
   const energy = useRef<[number, number]>([0, 0])
 
   const verdicts = check?.result.results.map((r) => r.verdict) ?? []
-  const seg = verdicts.length ? width / verdicts.length : width
 
   useFrame((now) => {
     const e = d.energy()
@@ -36,30 +35,11 @@ export function Wave({ x, y, width, height }: { x: number; y: number; width: num
 
   return (
     <g transform={`translate(${x} ${y})`} aria-hidden="true">
-      <defs>
-        <pattern id="wave-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2.4" height="7" fill="var(--amber)" />
-        </pattern>
-        <filter id="wave-glow" x="-10%" y="-60%" width="120%" height="220%">
-          <feGaussianBlur stdDeviation="2.4" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      <g ref={marks} style={{ opacity: 0 }}>
-        {verdicts.map((v, i) =>
-          v === 'missing' ? (
-            <path key={i} d={`M${i * seg + 18} ${height / 2}H${(i + 1) * seg - 18}`} stroke="var(--amber)" strokeWidth="3" strokeDasharray="5 7" strokeLinecap="round" />
-          ) : v === 'unreadable' ? (
-            <rect key={i} x={i * seg + 10} y={height / 2 - 20} width={seg - 20} height={40} rx={10} fill="url(#wave-hatch)" opacity=".85" />
-          ) : null,
-        )}
-      </g>
-      <path ref={pilot} fill="none" stroke="var(--muted)" strokeWidth="3.4" strokeLinecap="round" opacity=".8" />
-      <path ref={controller} fill="none" stroke="var(--ink)" strokeWidth="3.6" strokeLinecap="round" />
-      <path ref={tear} fill="none" stroke="var(--crimson)" strokeWidth="4" strokeLinecap="round" filter="url(#wave-glow)" />
+      <defs dangerouslySetInnerHTML={{ __html: WAVE_DEFS }} />
+      <g ref={marks} style={{ opacity: 0 }} dangerouslySetInnerHTML={{ __html: waveMarks(width, height, verdicts) }} />
+      <path ref={pilot} fill="none" strokeLinecap="round" {...WAVE_STROKES.pilot} />
+      <path ref={controller} fill="none" strokeLinecap="round" {...WAVE_STROKES.controller} />
+      <path ref={tear} fill="none" strokeLinecap="round" filter="url(#wave-glow)" {...WAVE_STROKES.tear} />
     </g>
   )
 }

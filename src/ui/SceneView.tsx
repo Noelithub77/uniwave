@@ -1,37 +1,18 @@
 import { useMemo, useRef } from 'react'
 import type { ClearanceElement, ElementResult, Overall } from '../core/types'
 import type { Role } from '../story/director'
-import { person, PERSON_BOX } from '../visuals/people'
-import { cockpitPanel, cockpitRoom, SEAT, towerDesk, towerRoom } from '../visuals/rooms'
+import { STAGE, stageSvg, WAVE_BOX } from '../visuals/stage'
 import { Balloon } from './Balloon'
 import { Num } from './Num'
 import { useDirector, useFrame, useStage } from './hooks'
 import { Wave } from './Wave'
-
-export const SCENE = { width: 1000, height: 460 }
-const W = SCENE.width
-const H = SCENE.height
-const LEFT = { x: 10, y: 30 }
-const RIGHT = { x: 530, y: 30 }
-const SCALE = SEAT.width / PERSON_BOX.width
-
-const seat = (svg: string) => `<svg x="${SEAT.x}" y="${SEAT.y}" width="${SEAT.width}" height="${SEAT.height}" viewBox="0 0 ${PERSON_BOX.width} ${PERSON_BOX.height}" overflow="visible">${svg}</svg>`
-
-/** The tower cab and the cockpit, drawn once. Mouths and heads move per frame. */
-function drawing(): string {
-  const controller = person({ outfit: 'controller', facing: 'right', skin: '#d9a07a', hairStyle: 'side' })
-  const captain = person({ outfit: 'captain', facing: 'left', skin: '#b97f5a' })
-  return `
-    <g data-role="tower" transform="translate(${LEFT.x} ${LEFT.y})">${towerRoom('tw')}${seat(controller)}${towerDesk('tw')}</g>
-    <g data-role="pilot" transform="translate(${RIGHT.x} ${RIGHT.y})">${cockpitRoom('ck')}${seat(captain)}${cockpitPanel('ck')}</g>`
-}
 
 /** The conversation: the controller in the tower, the captain in the cockpit, the two voices between. */
 export function SceneView() {
   const d = useDirector()
   const s = useStage((x) => x)
   const root = useRef<SVGGElement>(null)
-  const html = useMemo(drawing, [])
+  const html = useMemo(stageSvg, [])
   const level = useRef(0)
 
   useFrame(() => {
@@ -48,13 +29,12 @@ export function SceneView() {
   })
 
   const result = (key?: number) => (s.check && key !== undefined && (s.check.towerKey === key || s.check.pilotKey === key) ? s.check.result : undefined)
-  const mouthY = LEFT.y + SEAT.y + 116 * SCALE
 
   return (
     <div className="relative h-full overflow-hidden rounded-[28px]" style={{ background: 'var(--page-2)', boxShadow: 'var(--panel-shadow)' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block size-full" role="img" aria-label="The controller in the tower and the captain in the cockpit">
+      <svg viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} className="block size-full" role="img" aria-label="The controller in the tower and the captain in the cockpit">
         <g ref={root} dangerouslySetInnerHTML={{ __html: html }} />
-        <Wave x={290} y={mouthY - 60} width={420} height={120} />
+        <Wave {...WAVE_BOX} />
       </svg>
       <div className="absolute inset-x-[3%] top-[4%] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3">
         <div className="justify-self-start">{s.tower && <Balloon key={s.tower.key} t={s.tower} result={result(s.tower.key)} />}</div>

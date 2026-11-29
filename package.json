@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "voices": "node scripts/voices.ts",
+    "art": "node scripts/art.ts",
     "deploy": "vite build && node scripts/with-cf.ts wrangler deploy",
     "cf-typegen": "wrangler types"
   },
