@@ -150,24 +150,13 @@ function Actions() {
 
 const RING = 2 * Math.PI * 52
 
-/** The title, with a ring that fills while nobody moves. When it closes, the story starts on its own. */
+/** The title, with a ring that fills once. When it closes, the story starts on its own. */
 function Start() {
   const d = useDirector()
-  const [round, setRound] = useState(0)
 
   useEffect(() => {
-    let timer = window.setTimeout(() => d.start(), AUTOSTART * 1000)
-    const restart = () => {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => d.start(), AUTOSTART * 1000)
-      setRound((r) => r + 1)
-    }
-    const events = ['pointermove', 'keydown', 'wheel', 'touchstart'] as const
-    for (const e of events) window.addEventListener(e, restart, { passive: true })
-    return () => {
-      window.clearTimeout(timer)
-      for (const e of events) window.removeEventListener(e, restart)
-    }
+    const timer = window.setTimeout(() => d.start(), AUTOSTART * 1000)
+    return () => window.clearTimeout(timer)
   }, [d])
 
   return (
@@ -181,7 +170,7 @@ function Start() {
         <button type="button" onClick={() => d.start()} autoFocus aria-label="Play" className="relative mt-7 grid size-[120px] place-items-center transition-transform duration-200 hover:scale-[1.05] active:scale-[0.97]">
           <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden="true">
             <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in oklab, var(--ink) 14%, transparent)" strokeWidth="4" />
-            <circle key={round} cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeDasharray={RING} className="autostart-ring" style={{ animationDuration: `${AUTOSTART}s` }} />
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeDasharray={RING} className="autostart-ring" style={{ animationDuration: `${AUTOSTART}s` }} />
           </svg>
           <span className="grid size-[92px] place-items-center rounded-full shadow-lg" style={{ background: 'var(--ink)', color: 'var(--page-1)' }}>
             <IconPlayerPlayFilled size={38} className="translate-x-0.5" />
