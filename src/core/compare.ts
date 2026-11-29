@@ -1,4 +1,4 @@
-import { parseClearance } from './parse'
+import { parseClearance, type ParseContext } from './parse'
 import { splitWords } from './tokens'
 import type { ClearanceElement, Comparison, ElementResult, Mask, Overall, Word } from './types'
 
@@ -44,9 +44,9 @@ export interface Hearback extends Comparison {
 }
 
 /** The whole check: parse both transmissions, apply audio masks to the readback, compare. */
-export function checkReadback(controller: string | Word[], readback: string | Word[], masks: Mask[] = []): Hearback {
-  const c = parseClearance(controller)
+export function checkReadback(controller: string | Word[], readback: string | Word[], masks: Mask[] = [], ctx: ParseContext = {}): Hearback {
+  const c = parseClearance(controller, ctx)
   const rbWords = typeof readback === 'string' ? splitWords(readback) : readback
-  const r = parseClearance(applyMasks(rbWords, masks))
+  const r = parseClearance(applyMasks(rbWords, masks), ctx)
   return { ...compareElements(c.elements, r.elements, r.words), controller: c, readback: r }
 }

@@ -42,3 +42,17 @@ describe('phraseology snapping', () => {
     expect(action?.value).not.toBe('hold-short')
   })
 })
+
+describe('callsigns on frequency', () => {
+  const callsign = (text: string, callsigns: string[]) => parseClearance(text, { callsigns }).elements.find((e) => e.kind === 'callsign')
+
+  it('restores a dropped digit when one aircraft on frequency fits', () => {
+    expect(callsign('Holding short, IndiGo 301', ['IGO3201', 'AKJ117'])).toMatchObject({ value: 'IGO3201', heardAs: 'IndiGo 301' })
+  })
+
+  it('never rewrites a different aircraft that is on frequency, or an ambiguous one', () => {
+    expect(callsign('IndiGo 301', ['IGO3201', 'IGO301'])?.value).toBe('IGO301')
+    expect(callsign('IndiGo 301', ['IGO3201', 'IGO3011'])?.value).toBe('IGO301')
+    expect(callsign('IndiGo 3207', ['IGO3201'])?.value).toBe('IGO3207')
+  })
+})

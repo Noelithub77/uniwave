@@ -107,12 +107,28 @@ function isFrequency(n: string): string | null {
   return null
 }
 
-export function parseClearance(input: string | Word[]): { elements: ClearanceElement[]; words: Word[] } {
+export interface ParseContext {
+  /** Callsigns on frequency, canonical (`IGO3201`), as on the controller's strips. */
+  callsigns?: string[]
+}
+
+/**
+ * Speech to text often drops one digit of a spoken flight number ("three two zero one" heard as 301).
+ * Snap only that, and only to the single aircraft on frequency it could be. A callsign that is itself
+ * on frequency, or one digit different rather than missing, is never changed.
+ */
+function snapCallsign(value: string, known: string[]): string | undefined {
+  if (known.includes(value)) return
+  const near = known.filter((k) => k.length === value.length + 1 && [...k].some((_, i) => k.slice(0, i) + k.slice(i + 1) === value))
+  return near.length === 1 ? near[0] : undefined
+}
+
+export function parseClearance(input: string | Word[], ctx: ParseContext = {}): { elements: ClearanceElement[]; words: Word[] } {
   const source: Word[] = typeof input === 'string' ? splitWords(input) : input
   const { tokens, words } = tokenize(source)
   const found = new Map<ElementKind, ClearanceElement>()
-  const add = (kind: ElementKind, value: string, display: string, from: number, to: number) => {
-    if (!found.has(kind)) found.set(kind, { kind, value, display, words: wordsOf(tokens, from, to) })
+  const add = (kind: ElementKind, value: string, display: string, from: number, to: number, heardAs?: string) => {
+    if (!found.has(kind)) found.set(kind, { kind, value, display, words: wordsOf(tokens, from, to), ...(heardAs ? { heardAs } : {}) })
   }
 
   for (let i = 0; i < tokens.length; i++) {
@@ -125,7 +141,10 @@ export function parseClearance(input: string | Word[]): { elements: ClearanceEle
       j++
       let letters = ''
       while (tokens[j] && !tokens[j].number && NATO[tokens[j].text] && letters.length < 3) letters += NATO[tokens[j++].text]
-      add('callsign', `${tel[1]}${num}${letters}`, `${tel[2]} ${num}${letters}`, i, j)
+      const heard = `${tel[1]}${num}${letters}`
+      const snapped = snapCallsign(heard, ctx.callsigns ?? [])
+      const display = (v: string) => `${tel[2]} ${v.slice(tel[1].length)}`
+      add('callsign', snapped ?? heard, display(snapped ?? heard), i, j, snapped && display(heard))
       i = j - 1
       continue
     }
@@ -136,8 +155,7 @@ export function parseClearance(input: string | Word[]): { elements: ClearanceEle
       const end = i + act[0].length
       const crossOk = act[1] !== 'cross' || ['runway', 'the'].includes(tokens[end]?.text ?? '')
       if (crossOk) {
-        add('action', act[1], act[2], i, end)
-        if (!exact) found.get('action')!.heardAs = tokens.slice(i, end).map((t) => t.text).join(' ')
+        add('action', act[1], act[2], i, end, exact ? undefined : tokens.slice(i, end).map((t) => t.text).join(' '))
         i = end - 1
         continue
       }
