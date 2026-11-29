@@ -90,27 +90,3 @@ export function wavePaths({ width, height, verdicts, since, time, energy }: Wave
   }
   return { controller, pilot, tear, gaps, hatches }
 }
-
-/** A small static glyph for one verdict, for legends and cards. */
-export function glyphSvg(v: Verdict, id = 'g'): string {
-  const w = 64
-  const h = 24
-  const cy = h / 2
-  let a = ''
-  let b = ''
-  for (let x = 0; x <= w; x += 2) {
-    const env = Math.sin((Math.PI * x) / w)
-    const y = env * 7 * Math.sin(x * 0.35)
-    a += `${a ? 'L' : 'M'}${x} ${(cy + y).toFixed(1)}`
-    b += `${b ? 'L' : 'M'}${x} ${(cy - y).toFixed(1)}`
-  }
-  const body =
-    v === 'agrees'
-      ? `<path d="M2 ${cy}H${w - 2}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>`
-      : v === 'contradicts'
-        ? `<path d="${a}" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="${b}" stroke="var(--crimson)" stroke-width="2.2" fill="none"/>`
-        : v === 'missing'
-          ? `<path d="M2 ${cy}H14M50 ${cy}H62" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M18 ${cy}H46" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 4"/>`
-          : `<defs><pattern id="${id}-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="var(--amber)"/></pattern></defs><path d="M2 ${cy}H10M54 ${cy}H62" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><rect x="12" y="3" width="40" height="18" rx="4" fill="url(#${id}-h)"/>`
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`
-}

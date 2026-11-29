@@ -1,17 +1,15 @@
 import gsap from 'gsap'
 import { useEffect, useMemo, useRef } from 'react'
 import type { Field, PlaneState, TrafficState } from '../story/director'
-import { azores, cockpit, hudson, runway, sydney, tower } from '../visuals/scenery'
+import { azores, hudson, runway, sydney } from '../visuals/scenery'
 
-export type Art = 'tower' | 'cockpit' | Field
-
-const DRAW: Record<Art, () => string> = { tower, cockpit, runway, hudson, sydney, azores }
+const DRAW: Record<Field, () => string> = { runway, hudson, sydney, azores }
 
 const HOLD = { x: 152, y: 164, rotation: 0, scale: 1.1 }
 const FINAL_FROM = { x: 360, y: 83, rotation: -90, scale: 1.35 }
 
 /** One drawing, inserted once, then moved with GSAP as the aircraft state changes. */
-export function Scenery({ art, plane, traffic }: { art: Art; plane: PlaneState; traffic: TrafficState }) {
+export function Scenery({ art, plane, traffic }: { art: Field; plane: PlaneState; traffic: TrafficState }) {
   const root = useRef<HTMLDivElement>(null)
   const html = useMemo(() => DRAW[art](), [art])
 
@@ -44,19 +42,6 @@ export function Scenery({ art, plane, traffic }: { art: Art; plane: PlaneState; 
             .to(ac, { x: 134, y: 83, rotation: -90, duration: 1.4, ease: 'power1.inOut' }),
         )
       }
-    }
-
-    if (art === 'cockpit') {
-      const bar = q('bar')
-      const lead = q('lead')
-      if (!bar || !lead) return
-      gsap.set(bar, { transformOrigin: '50% 50%' })
-      if (plane === 'hold') {
-        gsap.set(bar, { y: 0, scale: 1, opacity: 1 })
-        gsap.set(lead, { opacity: 0 })
-      }
-      if (plane === 'creep') tweens.push(gsap.to(bar, { y: 22, scale: 1.5, duration: 6, ease: 'none' }))
-      if (plane === 'lineup') tweens.push(gsap.timeline().to(bar, { opacity: 0, duration: 0.4 }).to(lead, { opacity: 1, duration: 0.4 }, '<'))
     }
 
     if (art === 'hudson') {

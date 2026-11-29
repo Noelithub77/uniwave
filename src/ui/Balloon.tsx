@@ -20,7 +20,7 @@ function marksFor(role: Role, words: Word[], result: Hearback | undefined): Mark
   return marks
 }
 
-/** The words of one transmission, revealed in step with the audio. They double as captions. */
+/** One radio call as a speech bubble, its words revealed in step with the audio. */
 export function Balloon({ t, result }: { t: Transmission; result?: Hearback }) {
   const box = useRef<HTMLParagraphElement>(null)
   const words = shownWords(t, result)
@@ -36,12 +36,15 @@ export function Balloon({ t, result }: { t: Transmission; result?: Hearback }) {
   })
 
   return (
-    <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-balloon px-3 py-2 shadow-[0_6px_16px_rgb(0_0_0/0.12)] backdrop-blur-sm sm:inset-x-3 sm:bottom-3">
-      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-muted">
+    <div
+      className={`max-w-[min(340px,100%)] animate-[rise_.3s_ease-out] rounded-2xl bg-balloon px-3 py-2 shadow-[0_8px_20px_rgb(0_0_0/0.1)] backdrop-blur-sm sm:px-4 sm:py-2.5 ${t.role === 'tower' ? 'rounded-bl-md' : 'rounded-br-md'}`}
+      title={t.station}
+    >
+      <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-muted sm:text-[12px]">
         {t.live && <span className="size-1.5 animate-pulse rounded-full bg-crimson" />}
-        {t.station}
+        {t.role === 'tower' ? 'Controller' : 'Captain'}
       </div>
-      <p ref={box} className="text-[13px] font-semibold leading-snug sm:text-[15px]" aria-live={t.live ? 'polite' : undefined}>
+      <p ref={box} className="text-[11px] font-bold leading-snug sm:text-[16px]" aria-live={t.live ? 'polite' : undefined}>
         {words.length === 0 && t.live && <span className="text-muted">Listening</span>}
         {words.map((w, i) => (
           <span key={i} data-start={t.startedAt === null || w.start === undefined ? undefined : w.start} className="transition-opacity duration-150">

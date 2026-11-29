@@ -1,7 +1,7 @@
 /**
  * A VHF radio in Web Audio. Clips play through a narrow voice band with a little saturation, keyed
- * by a push-to-talk click and released with a squelch tail over a faint hiss bed. The audio clock
- * is the story clock: suspending the context pauses speech, waits and cooldowns together.
+ * by a push-to-talk click and released with a squelch tail over a faint hiss bed. Browsers keep the
+ * context suspended until the first tap or key press, so the story runs silently until then.
  */
 export class Radio {
   readonly ctx: AudioContext
@@ -33,8 +33,12 @@ export class Radio {
     for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1
   }
 
-  now(): number {
-    return this.ctx.currentTime
+  get running(): boolean {
+    return this.ctx.state === 'running'
+  }
+
+  onState(listener: () => void) {
+    this.ctx.addEventListener('statechange', listener)
   }
 
   /** Fetches and decodes ahead of time, so a line starts the instant its beat arrives. */
@@ -50,7 +54,7 @@ export class Radio {
   }
 
   /** Plays one transmission. Resolves when the squelch closes, or at once if stopped. */
-  async play(url: string, onStart?: (at: number) => void): Promise<void> {
+  async play(url: string, onStart?: () => void): Promise<void> {
     const buffer = await this.load(url)
     this.stop()
     const t = this.ctx.currentTime + 0.03
@@ -59,7 +63,7 @@ export class Radio {
     const src = new AudioBufferSourceNode(this.ctx, { buffer })
     src.connect(this.voice)
     src.start(t + 0.04)
-    onStart?.(t + 0.04)
+    onStart?.()
     return new Promise((resolve) => {
       const done = () => {
         hiss.stop()

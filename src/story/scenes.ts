@@ -1,98 +1,100 @@
 import type { Scene } from './director'
 
+const HOLD_SHORT = [
+  { kind: 'action', value: 'hold-short', label: 'hold short' },
+  { kind: 'runway', value: '23', label: 'runway 23' },
+] as const
+
 /**
- * The story, one scene per lesson. Lighting follows the stakes: night for the cold open and masked
- * audio, daylight when the readback is calm, golden hour when it goes wrong.
+ * The story, one idea per scene, told in captions. Lighting follows the stakes: daylight while all is
+ * well, golden hour when a word goes wrong, night when the radio cuts out.
  */
 export const SCENES: Scene[] = [
   {
-    id: 'open',
-    title: 'Four readbacks',
-    light: 'night',
+    id: 'hello',
+    title: 'Hello',
+    light: 'day',
     clips: [],
     async run(d, s) {
-      await d.wait(0.4, s)
-      await d.card({ kind: 'incident', title: 'Adelaide', body: 'Hold short, read back as cross.', verdict: 'contradicts' }, 2.8, s)
-      await d.card({ kind: 'incident', title: 'Hudson River', body: '127.85, read back as 127.8.', verdict: 'contradicts' }, 2.8, s)
-      await d.card({ kind: 'incident', title: 'Sydney', body: 'Turn right, read back without the turn.', verdict: 'missing' }, 2.8, s)
-      await d.card({ kind: 'incident', title: 'Santa Maria', body: '3,000 feet, read back as 2,000 under another carrier.', verdict: 'unreadable' }, 3.2, s)
-      await d.card({ kind: 'title', title: 'Uniwave', body: 'Two transmissions. One understanding.' }, 3.4, s)
+      await d.wait(0.6, s)
+      await d.tell('hello', s)
+      await d.tell('rule', s)
+      await d.tell('what', s)
     },
   },
   {
-    id: 'quiet',
-    title: 'The quiet test',
+    id: 'match',
+    title: 'Said back',
     light: 'day',
     clips: ['quiet-tower', 'quiet-pilot'],
     async run(d, s) {
-      await d.wait(0.6, s)
-      const said = await d.speak('quiet-tower', [
-        { kind: 'action', value: 'hold-short', label: 'hold short' },
-        { kind: 'runway', value: '23', label: 'runway 23' },
-      ], s)
+      await d.tell('order', s)
+      const said = await d.say('quiet-tower', s)
       await d.wait(0.4, s)
       await d.say('quiet-pilot', s)
       d.check(said, 'quiet-pilot', 'Ahmedabad Tower')
-      await d.wait(3.2, s)
+      await d.wait(1.2, s)
+      await d.tell('match', s)
     },
   },
   {
-    id: 'verb',
-    title: 'The verb reversal',
+    id: 'wrong',
+    title: 'One wrong word',
     light: 'golden',
     clips: ['verb-tower', 'verb-pilot', 'verb-fix', 'verb-confirm'],
     async run(d, s) {
       d.set({ traffic: 'final' })
-      await d.wait(0.6, s)
+      await d.tell('wrongIntro', s)
       const said = await d.say('verb-tower', s)
       await d.wait(0.3, s)
       await d.say('verb-pilot', s)
       d.check(said, 'verb-pilot', 'Ahmedabad Tower')
       d.set({ plane: 'creep' })
-      await d.wait(0.8, s)
-      const fix = await d.speak('verb-fix', [{ kind: 'action', value: 'hold-short', label: 'hold short' }], s)
+      await d.tell('wrong', s)
+      const fix = await d.say('verb-fix', s)
       d.set({ plane: 'brake' })
       d.resolve()
-      await d.wait(0.5, s)
+      await d.wait(0.4, s)
       await d.say('verb-confirm', s)
       d.check(fix, 'verb-confirm', 'Ahmedabad Tower')
       d.set({ traffic: 'landed' })
-      await d.wait(3.4, s)
+      await d.tell('caught', s)
     },
   },
   {
-    id: 'mask',
-    title: 'Stepped on',
+    id: 'cut',
+    title: 'Cut out',
     light: 'night',
     clips: ['mask-tower', 'mask-pilot', 'mask-sayagain', 'mask-clear'],
     async run(d, s) {
-      await d.wait(0.6, s)
+      await d.tell('cutIntro', s)
       const said = await d.say('mask-tower', s)
       await d.wait(0.3, s)
       await d.say('mask-pilot', s)
       d.check(said, 'mask-pilot', 'Ahmedabad Tower')
-      await d.wait(1, s)
-      await d.speak('mask-sayagain', [{ kind: 'phrase', value: 'say again', label: 'say again' }], s)
+      await d.tell('cut', s)
+      await d.say('mask-sayagain', s)
       await d.wait(0.4, s)
       await d.say('mask-clear', s)
       d.check(said, 'mask-clear', 'Ahmedabad Tower')
       d.set({ plane: 'lineup' })
-      await d.wait(3.6, s)
+      await d.wait(2.4, s)
     },
   },
   {
     id: 'hudson',
-    title: 'Hudson River',
+    title: 'New York',
     light: 'golden',
     field: 'hudson',
     clips: ['hudson-tower', 'hudson-pilot'],
     async run(d, s) {
-      await d.card({ kind: 'case', title: 'Hudson River', body: 'One digit short of the new frequency.' }, 2.6, s)
+      await d.tell('real', s)
+      d.show('hudson')
       const said = await d.say('hudson-tower', s)
       await d.wait(0.3, s)
       await d.say('hudson-pilot', s)
       d.check(said, 'hudson-pilot', 'Teterboro Tower')
-      await d.wait(4, s)
+      await d.wait(3.2, s)
     },
   },
   {
@@ -102,35 +104,58 @@ export const SCENES: Scene[] = [
     field: 'sydney',
     clips: ['sydney-tower', 'sydney-pilot'],
     async run(d, s) {
-      await d.card({ kind: 'case', title: 'Sydney', body: 'A go-around without its turn.' }, 2.6, s)
+      d.show('sydney')
       const said = await d.say('sydney-tower', s)
       await d.wait(0.3, s)
       await d.say('sydney-pilot', s)
       d.check(said, 'sydney-pilot', 'Sydney Tower')
-      await d.wait(4, s)
+      await d.wait(3.2, s)
     },
   },
   {
     id: 'azores',
-    title: 'Santa Maria',
+    title: 'Azores',
     light: 'night',
     field: 'azores',
     clips: ['azores-tower', 'azores-pilot'],
     async run(d, s) {
-      await d.card({ kind: 'case', title: 'Santa Maria', body: 'An altitude under another carrier.' }, 2.6, s)
+      d.show('azores')
       const said = await d.say('azores-tower', s)
       await d.wait(0.3, s)
       await d.say('azores-pilot', s)
       d.check(said, 'azores-pilot', 'Santa Maria Approach')
-      await d.wait(4.4, s)
+      await d.wait(3.4, s)
+    },
+  },
+  {
+    id: 'you',
+    title: 'Your turn',
+    light: 'day',
+    clips: ['quiet-tower', 'verb-pilot', 'verb-fix', 'verb-confirm'],
+    async run(d, s) {
+      await d.tell('you', s)
+      const said = await d.speak('quiet-tower', [...HOLD_SHORT], s)
+      await d.wait(0.4, s)
+      await d.say('verb-pilot', s)
+      d.check(said, 'verb-pilot', 'Ahmedabad Tower')
+      d.set({ plane: 'creep' })
+      d.show('youWrong')
+      const fix = await d.speak('verb-fix', [{ kind: 'action', value: 'hold-short', label: 'hold short' }], s)
+      d.set({ plane: 'brake' })
+      d.resolve()
+      await d.wait(0.4, s)
+      await d.say('verb-confirm', s)
+      d.check(fix, 'verb-confirm', 'Ahmedabad Tower')
+      await d.wait(3, s)
     },
   },
   {
     id: 'sandbox',
-    title: 'Your frequency',
+    title: 'Free play',
     light: 'day',
     clips: [],
     async run(d, s) {
+      d.show('free')
       d.set({ sandbox: true })
       if (await d.idle(s)) return d.wait(Infinity, s)
       d.typed('tower', 'Akasa one one seven, climb flight level one two zero.', false)
@@ -140,12 +165,13 @@ export const SCENES: Scene[] = [
     },
   },
   {
-    id: 'debrief',
-    title: 'Debrief',
+    id: 'end',
+    title: 'The end',
     light: 'day',
     clips: [],
     async run(d, s) {
-      d.set({ card: { kind: 'debrief', title: 'Two transmissions. One understanding.' } })
+      d.set({ ended: true })
+      await d.tell('end', s)
       await d.wait(Infinity, s)
     },
   },

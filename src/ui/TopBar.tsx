@@ -11,6 +11,7 @@ export function TopBar({ theme, onTheme }: { theme: Theme; onTheme: () => void }
   const started = useStage((s) => s.started)
   const paused = useStage((s) => s.paused)
   const muted = useStage((s) => s.muted)
+  const audible = useStage((s) => s.audible)
   return (
     <header className="flex items-center gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -38,9 +39,15 @@ export function TopBar({ theme, onTheme }: { theme: Theme; onTheme: () => void }
             <button type="button" className="icon-btn" onClick={() => void d.togglePause()} aria-label={paused ? 'Play' : 'Pause'} title={paused ? 'Play' : 'Pause'}>
               {paused ? <IconPlayerPlay size={20} /> : <IconPlayerPause size={20} />}
             </button>
-            <button type="button" className="icon-btn" onClick={() => d.toggleMute()} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'}>
-              {muted ? <IconVolumeOff size={20} /> : <IconVolume size={20} />}
-            </button>
+            {audible || paused ? (
+              <button type="button" className="icon-btn" onClick={() => d.toggleMute()} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'}>
+                {muted ? <IconVolumeOff size={20} /> : <IconVolume size={20} />}
+              </button>
+            ) : (
+              <button type="button" className="icon-btn w-auto gap-1.5 px-3 text-[13px] font-extrabold" style={{ display: 'inline-flex' }} onClick={() => d.unlock()}>
+                <IconVolumeOff size={18} /> Tap for sound
+              </button>
+            )}
           </>
         )}
         <button type="button" className="icon-btn" onClick={onTheme} aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>
@@ -78,7 +85,7 @@ function Info() {
     ...(engine ? [['Last heard by', ENGINE[engine]] satisfies [string, string]] : []),
     ['Readback check', 'Rules in code. No AI decides a verdict'],
     ['Radio masks', 'Overlap and clipping, measured from the audio'],
-    ['Story voices', 'Gemini TTS, rendered ahead of time'],
+    ['Radio voices', 'Gemini TTS, rendered ahead of time'],
     ['Talk', 'Hold the mic or Space'],
   ]
 

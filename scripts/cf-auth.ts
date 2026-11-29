@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -31,7 +31,7 @@ export function cfToken(): string {
   if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN
   let login = readLogin()
   if (login && login.expires - Date.now() < 5 * 60_000) {
-    execFileSync('cf', ['auth', 'whoami'], { stdio: 'ignore', shell: process.platform === 'win32' })
+    execSync('cf auth whoami', { stdio: 'ignore' })
     login = readLogin()
   }
   if (!login) throw new Error('No Cloudflare token: set CLOUDFLARE_API_TOKEN or run `cf auth login`.')

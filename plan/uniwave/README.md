@@ -7,7 +7,11 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 
 | Topic | Decision |
 |---|---|
-| Look | Comic strip layout: tower, cockpit and runway panels left to right, the Uniwave strip under them **[chosen]**. Rounded soft panels, fine-line SVG drawings animated with GSAP, no halftone, hard shadows or thick borders (neo-brutalism rejected). Light theme with a night tower dark theme. |
+| Look | C · Two people talking **[chosen]**: the controller in a tower cab and the captain in a cockpit face each other, speech bubbles above them and the two voice lines strung between. Curved pastel rooms, the airfield from above as a small inset. People come from one reusable builder (`src/visuals/people.ts`) so the film can reuse them. The earlier three-panel comic strip and neo-brutalism were rejected. Dark theme is a warm espresso night, never blue. |
+| Story | Simple first, one idea per scene: they talk by radio, an order is said back and the lines join, one wrong word tears them, a cut-out leaves an amber gap, then real incidents one at a time, your turn, free play, the end. The old cold open of four incidents confused people. |
+| Narration | Captions only, written in word by word **[chosen]**. Voices are kept for the radio calls. AI narration dropped: Gemini's daily cap, ElevenLabs' free API limits and no fitting Indian voice. |
+| Start | The story starts itself after 3 s without input, shown by a ring around the Play button. Browsers hold sound until the first tap, so it plays silently with drawn mouth and wave movement until then, and the sound button reads "Tap for sound". |
+| Your turn | The scripted line plays by itself after a 5 s cooldown. |
 | Fonts | Nunito for everything (wordmark included, no italic switch) + JetBrains Mono for numbers. Playfair rejected. |
 | Colour | Day to night arc **[chosen]**: lighting follows the stakes. Calm scenes in pastel daylight (page `#FFFCF7`, ink `#373B48`, tower mint, cockpit blue, runway sand, sky gradients and soft shadows), tension in golden hour, the masked-audio scene and the dark theme in night ops (slate `#151A24`, glowing runway and stop-bar lights). Signals only: crimson for contradiction, amber for missing or unreadable, tuned per light. |
 | Logo | A · Merge: ink tile, paper and crimson waves braid then fuse into one flat line. Wordmark in Nunito 900. |
@@ -30,3 +34,7 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 - `stage.tsx` and `Stage.tsx` collided on case-insensitive Windows: hooks moved to `src/ui/hooks.tsx`.
 - Vite failed to rename `node_modules/.vite/deps` (EPERM) on Windows, leaving the page without scripts until the cache was cleared: the user is adding a Defender exclusion for the projects folder.
 - `vite build` copies `.env` into `dist/server/.dev.vars` (gitignored, not deployed). Open.
+- Gemini TTS daily cap hit on both keys while trying a narrator voice: narration dropped instead of waiting for the reset.
+- ElevenLabs free plan blocks library voices and Voice Design over the API (402), leaving only premade voices with no Indian accent: not used, key removed from `.env`.
+- The dev page never hydrated because Vite served React's CommonJS `jsx-runtime` raw: fixed with `optimizeDeps.include`.
+- On Windows a dev server spawned through a shell wrapper outlived its parent and kept port 3000, so the next one drifted to 3001: fixed with `strictPort` and by loading the cf token inside `vite.config.ts`.

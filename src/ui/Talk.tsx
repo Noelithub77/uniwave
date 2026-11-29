@@ -1,7 +1,7 @@
 import { IconMicrophone, IconMicrophoneOff } from '@tabler/icons-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { micSupport } from '../speech/mic'
-import type { Role } from '../story/director'
+import { COOLDOWN, type Role } from '../story/director'
 import { useDirector, useFrame, useStage } from './hooks'
 
 const R = 34
@@ -11,7 +11,7 @@ const C = 2 * Math.PI * R
  * Push to talk. Hold to speak, or tap once to start and again to stop. The ring around it is the
  * cooldown: when it runs out, the scripted line plays by itself.
  */
-export function TalkButton({ role, deadline, cooldown = 10 }: { role: Role; deadline?: number | null; cooldown?: number }) {
+export function TalkButton({ role, deadline, cooldown = COOLDOWN }: { role: Role; deadline?: number | null; cooldown?: number }) {
   const d = useDirector()
   const talking = useStage((s) => s.talking === role)
   const ring = useRef<SVGCircleElement>(null)

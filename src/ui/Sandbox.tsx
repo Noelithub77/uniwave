@@ -6,14 +6,14 @@ import { TalkButton } from './Talk'
 
 const SIDES: Array<{ role: Role; label: string; example: string }> = [
   { role: 'tower', label: 'Controller', example: 'IndiGo 3201, descend flight level 80' },
-  { role: 'pilot', label: 'Pilot', example: 'Descend flight level 90, IndiGo 3201' },
+  { role: 'pilot', label: 'Captain', example: 'Descend flight level 90, IndiGo 3201' },
 ]
 
 /** Any clearance and any readback, spoken or typed. */
 export function Sandbox() {
   const d = useDirector()
   const autoAt = useStage((s) => s.autoAt)
-  const finish = d.scenes.findIndex((s) => s.id === 'debrief')
+  const finish = d.scenes.findIndex((s) => s.id === 'end')
   return (
     <section className="soft grid gap-3 px-4 py-3 sm:px-6 sm:py-4" aria-label="Your frequency">
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-6">
@@ -24,7 +24,7 @@ export function Sandbox() {
       <div className="flex items-center justify-end gap-4 text-[13px] font-semibold">
         {autoAt !== null && <AutoHint at={autoAt} />}
         <button type="button" onClick={() => d.goto(finish)} className="flex items-center gap-1 rounded-xl px-3 py-1.5 text-muted hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink">
-          Debrief <IconArrowRight size={16} />
+          Finish <IconArrowRight size={16} />
         </button>
       </div>
     </section>

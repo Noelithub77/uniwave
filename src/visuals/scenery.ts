@@ -1,5 +1,5 @@
 /**
- * The comic panels, drawn as fine-line SVG strings. Colours come from the light tokens in
+ * The places the story happens, drawn as fine-line SVG strings. Colours come from the light tokens in
  * `lights.css`, so one drawing serves day, golden hour and night. Moving parts carry `data-part`
  * for GSAP. Framework free: the app, the film and the deck all render these.
  */
@@ -22,50 +22,6 @@ const lamp = (id: string, x: number, y: number, r = 1.3, color = '#FFF6D8') =>
 
 const svg = (w: number, h: number, body: string) =>
   `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`
-
-/** Looking out of the tower cab: sky, the field, the distant runway, the window frames. */
-export function tower(id = 'tw'): string {
-  const lamps = Array.from({ length: 8 }, (_, i) => lamp(id, 40 + i * 19, 111 - i * 1.5)).join('')
-  return svg(
-    200,
-    150,
-    `${defs(id)}
-<rect width="200" height="150" fill="url(#${id}-sky)"/>
-<circle cx="150" cy="70" r="52" fill="url(#${id}-sun)"/>
-<g class="drift" style="opacity:calc(0.55 - var(--lamps) * 0.45)"><ellipse cx="60" cy="44" rx="22" ry="5" fill="#fff"/><ellipse cx="72" cy="40" rx="12" ry="5" fill="#fff"/></g>
-<path d="M0 96H200V150H0Z" fill="url(#${id}-ground)"/>
-<path d="M30 112L176 100L200 106L52 120Z" fill="var(--tarmac)"/>
-<path d="M44 114L182 103" stroke="var(--marking)" stroke-width=".8" stroke-dasharray="5 4" opacity=".8"/>
-<g style="opacity:var(--lamps)">${lamps}</g>
-<g transform="translate(124 124) rotate(-8) scale(.42)"><path d="${PLANE}" fill="var(--plane)"/></g>
-<path d="M0 18H200M0 18L18 150M200 18L182 150M68 18L60 150M132 18L140 150" stroke="var(--frame)" stroke-width="5" fill="none" opacity=".92"/>
-<rect width="200" height="16" fill="var(--frame)" opacity=".94"/>`,
-  )
-}
-
-/** The flight deck view: the taxiway ahead, and the stop bar the aircraft must not pass. */
-export function cockpit(id = 'ck'): string {
-  const bar = Array.from({ length: 9 }, (_, i) => lamp(id, 72 + i * 7, 104, 1.6, '#FF5A4E')).join('')
-  const lead = Array.from({ length: 5 }, (_, i) => lamp(id, 100, 86 + i * 9, 1.2, '#5BE39A')).join('')
-  return svg(
-    200,
-    150,
-    `${defs(id)}
-<rect width="200" height="150" fill="url(#${id}-sky)"/>
-<circle cx="60" cy="58" r="62" fill="url(#${id}-sun)"/>
-<path d="M0 78H200V150H0Z" fill="url(#${id}-ground)"/>
-<path d="M84 78L116 78L170 150L30 150Z" fill="var(--tarmac)"/>
-<path d="M100 82V88M100 94V104M100 112V130" stroke="var(--marking)" stroke-width="2" style="opacity:calc(1 - var(--lamps))"/>
-<g data-part="lead" style="opacity:0">${lead}</g>
-<g data-part="bar">${bar}</g>
-<path d="M0 0H200V14Q100 2 0 14Z M0 0V150H10L24 14Z M200 0V150H190L176 14Z" fill="var(--frame)"/>
-<path d="M100 4V100" stroke="var(--frame)" stroke-width="6"/>
-<path d="M0 122Q100 108 200 122V150H0Z" fill="var(--frame)"/>
-<rect x="30" y="128" width="26" height="12" rx="2" fill="#0F2A1E" style="opacity:calc(.25 + var(--lamps) * .75)"/>
-<rect x="144" y="128" width="26" height="12" rx="2" fill="#0F2A1E" style="opacity:calc(.25 + var(--lamps) * .75)"/>
-<path d="M34 134H52M148 134H166" stroke="#5BE39A" filter="url(#${id}-glow)" style="opacity:var(--lamps)"/>`,
-  )
-}
 
 /** Runway 23 from above: the holding point, the stop bar, our aircraft and the traffic on final. */
 export function runway(id = 'rw'): string {

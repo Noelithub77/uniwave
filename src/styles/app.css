@@ -95,3 +95,34 @@ body {
     transform: translateX(26px);
   }
 }
+
+/* Captions write themselves in, one word after another. */
+.caption-word {
+  display: inline-block;
+  margin-right: 0.26em;
+  opacity: 0;
+  animation: word 0.45s ease-out forwards;
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* The start ring closes over the seconds before the story starts by itself. */
+.autostart-ring {
+  stroke-dashoffset: 326.73;
+  animation: autostart linear forwards;
+}
+@keyframes autostart {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

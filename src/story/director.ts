@@ -5,6 +5,7 @@ import type { ElementKind, Mask, Word } from '../core/types'
 import { clip, clipUrl, type ClipId } from '../scenes/clips'
 import { ON_FREQUENCY } from '../scenes/lines'
 import { Mic, type Engine, type Heard } from '../speech/mic'
+import { CAPTIONS, readTime, type CaptionId } from './captions'
 
 export type Light = 'day' | 'golden' | 'night'
 export type Field = 'runway' | 'hudson' | 'sydney' | 'azores'
@@ -45,13 +46,12 @@ export interface Cue {
   missing: string[]
 }
 
-export type CardKind = 'incident' | 'title' | 'case' | 'debrief'
-
-export interface Card {
-  kind: CardKind
-  title: string
-  body?: string
-  verdict?: 'contradicts' | 'missing' | 'unreadable'
+/** What the story is telling the viewer right now. */
+export interface Caption {
+  key: number
+  text: string
+  /** Story clock time it started writing in. */
+  at: number
 }
 
 export interface StageState {
@@ -68,13 +68,17 @@ export interface StageState {
   pilot: Transmission | null
   check: Check | null
   cue: Cue | null
-  card: Card | null
+  caption: Caption | null
   sandbox: boolean
   /** Which role the user is speaking as right now, if any. */
   talking: Role | null
   /** Sandbox only: when the example plays by itself unless the user starts first. */
   autoAt: number | null
   engine: Engine | null
+  /** Sound is allowed. Browsers hold it back until the first tap or key press. */
+  audible: boolean
+  /** The story has finished. */
+  ended: boolean
 }
 
 export interface NeedItem {
@@ -92,9 +96,10 @@ export interface Scene {
   run(d: Director, signal: AbortSignal): Promise<void>
 }
 
-const COOLDOWN = 10
+/** Seconds an interactive beat waits for the user before it plays by itself. */
+export const COOLDOWN = 5
 
-const BLANK: Omit<StageState, 'scene' | 'started' | 'paused' | 'muted' | 'light' | 'engine'> = {
+const BLANK: Omit<StageState, 'scene' | 'started' | 'paused' | 'muted' | 'light' | 'engine' | 'audible' | 'caption'> = {
   field: 'runway',
   plane: 'hold',
   traffic: 'none',
@@ -103,11 +108,13 @@ const BLANK: Omit<StageState, 'scene' | 'started' | 'paused' | 'muted' | 'light'
   pilot: null,
   check: null,
   cue: null,
-  card: null,
   sandbox: false,
   talking: null,
   autoAt: null,
+  ended: false,
 }
+
+const seconds = () => performance.now() / 1000
 
 class Aborted extends Error {}
 
@@ -120,9 +127,13 @@ export class Director {
   private turn: { need: NeedItem[]; station: string; accept: (w: Word[]) => void; auto: () => void } | null = null
   private keys = 0
   private touched = false
+  /** The story clock: wall time since start, minus time spent paused. */
+  private origin: number | null = null
+  private pausedAt: number | null = null
+  private pausedFor = 0
 
   constructor(readonly scenes: Scene[]) {
-    this.state = { ...BLANK, scene: 0, started: false, paused: false, muted: false, light: scenes[0].light, engine: null }
+    this.state = { ...BLANK, scene: 0, started: false, paused: false, muted: false, light: scenes[0].light, engine: null, audible: false, caption: null }
   }
 
   subscribe = (l: () => void) => {
@@ -138,20 +149,35 @@ export class Director {
   }
 
   now(): number {
-    return this.radio?.now() ?? 0
+    if (this.origin === null) return 0
+    return (this.pausedAt ?? seconds()) - this.origin - this.pausedFor
   }
 
+  /** Speech energy for the waves and mouths. While the browser holds sound back, a gentle stand-in. */
   energy(): number {
-    return this.radio?.energy() ?? 0
+    if (this.radio?.running) return this.radio.energy()
+    if (!this.state.speaking) return 0
+    const t = this.now()
+    return 0.25 + 0.35 * Math.abs(Math.sin(t * 11) * Math.sin(t * 3.7))
   }
 
-  /** First press: audio may only start from a user gesture. */
+  /** Starts the story, with or without a user gesture. Without one it plays silently until `unlock`. */
   start(scene = 0) {
-    this.radio ??= new Radio()
-    this.mic ??= new Mic(this.radio.ctx)
-    void this.radio.resume()
-    this.set({ started: true, paused: false })
+    if (!this.radio) {
+      const radio = new Radio()
+      radio.onState(() => this.set({ audible: radio.running }))
+      this.radio = radio
+      this.mic = new Mic(radio.ctx)
+    }
+    this.origin ??= seconds()
+    this.set({ started: true })
+    this.unlock()
     this.goto(scene)
+  }
+
+  /** Call from any tap or key press: browsers only allow sound after one. */
+  unlock() {
+    if (this.radio && !this.state.paused && !this.radio.running) void this.radio.resume().catch(() => {})
   }
 
   goto(index: number) {
@@ -181,8 +207,13 @@ export class Director {
   async togglePause() {
     if (!this.radio) return
     const paused = !this.state.paused
-    await (paused ? this.radio.pause() : this.radio.resume())
+    if (paused) this.pausedAt = seconds()
+    else if (this.pausedAt !== null) {
+      this.pausedFor += seconds() - this.pausedAt
+      this.pausedAt = null
+    }
     this.set({ paused })
+    await (paused ? this.radio.pause() : this.radio.resume()).catch(() => {})
   }
 
   toggleMute() {
@@ -197,7 +228,7 @@ export class Director {
     if (signal.aborted) throw new Aborted()
   }
 
-  /** Waits on the audio clock, so pausing holds the story too. */
+  /** Waits on the story clock, so pausing holds the story too. */
   wait(seconds: number, signal: AbortSignal): Promise<void> {
     const end = this.now() + seconds
     return new Promise((resolve, reject) => {
@@ -215,7 +246,12 @@ export class Director {
     const c = clip(id)
     const role: Role = c.speaker === 'tower' ? 'tower' : 'pilot'
     const t: Transmission = { key: ++this.keys, role, station: c.station, words: c.words, masks: c.masks, startedAt: null }
-    await this.radio?.play(clipUrl(id), (at) => this.set({ [role]: { ...t, startedAt: at }, speaking: role }))
+    const show = () => this.set({ [role]: { ...t, startedAt: this.now() + 0.04 }, speaking: role })
+    if (this.radio?.running) await this.radio.play(clipUrl(id), show)
+    else {
+      show()
+      await this.wait(c.duration + 0.2, signal)
+    }
     this.guard(signal)
     this.set({ speaking: null })
     return c.words
@@ -239,15 +275,20 @@ export class Director {
     if (c && c.resolvedAt === undefined) this.set({ check: { ...c, resolvedAt: this.now() } })
   }
 
-  async card(card: Card, seconds: number, signal: AbortSignal) {
-    this.set({ card })
-    await this.wait(seconds, signal)
-    this.set({ card: null })
+  /** Writes a caption in and waits long enough to read it. It stays until the next one. */
+  async tell(id: CaptionId, signal: AbortSignal) {
+    this.show(id)
+    await this.wait(readTime(CAPTIONS[id]), signal)
+  }
+
+  /** Writes a caption in without waiting, for one that rides over the action. */
+  show(id: CaptionId) {
+    this.set({ caption: { key: ++this.keys, text: CAPTIONS[id], at: this.now() } })
   }
 
   /**
    * An interactive beat: the user speaks the line as the controller. The beat moves on the moment
-   * the needed details are heard, even mid-sentence. Left alone for ten seconds, the line plays.
+   * the needed details are heard, even mid-sentence. Left alone for the cooldown, the line plays.
    */
   speak(id: ClipId, need: NeedItem[], signal: AbortSignal): Promise<Word[]> {
     this.guard(signal)
@@ -306,6 +347,7 @@ export class Director {
   async talk(down: boolean, role: Role = 'tower') {
     if (!this.radio || !this.mic) return
     this.touched = true
+    this.unlock()
     this.radio.key(down)
     if (!down) {
       if (this.state.talking) this.mic.stop()
