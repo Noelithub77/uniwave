@@ -1,4 +1,4 @@
-import { IconInfoCircle, IconMoon, IconPlayerPause, IconPlayerPlay, IconSun, IconVolume, IconVolumeOff } from '@tabler/icons-react'
+import { IconInfoCircle, IconMoon, IconMusic, IconMusicOff, IconPlayerPause, IconPlayerPlay, IconSun, IconVolume, IconVolumeOff } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { Mark } from './Mark'
 import { useDirector, useStage } from './hooks'
@@ -11,6 +11,7 @@ export function TopBar({ theme, onTheme }: { theme: Theme; onTheme: () => void }
   const started = useStage((s) => s.started)
   const paused = useStage((s) => s.paused)
   const muted = useStage((s) => s.muted)
+  const music = useStage((s) => s.music)
   const audible = useStage((s) => s.audible)
   return (
     <header className="flex items-center gap-3">
@@ -38,6 +39,9 @@ export function TopBar({ theme, onTheme }: { theme: Theme; onTheme: () => void }
             </nav>
             <button type="button" className="icon-btn" onClick={() => void d.togglePause()} aria-label={paused ? 'Play' : 'Pause'} title={paused ? 'Play' : 'Pause'}>
               {paused ? <IconPlayerPlay size={20} /> : <IconPlayerPause size={20} />}
+            </button>
+            <button type="button" className="icon-btn" onClick={() => d.toggleMusic()} aria-label={music ? 'Music off' : 'Music on'} title={music ? 'Music off' : 'Music on'}>
+              {music ? <IconMusic size={20} /> : <IconMusicOff size={20} />}
             </button>
             {audible || paused ? (
               <button type="button" className="icon-btn" onClick={() => d.toggleMute()} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'}>
@@ -86,6 +90,7 @@ function Info() {
     ['Readback check', 'Rules in code. No AI decides a verdict'],
     ['Radio masks', 'Overlap and clipping, measured from the audio'],
     ['Radio voices', 'Gemini TTS, rendered ahead of time'],
+    ['Music', 'Tollef, Take Our Time [NCS Release]'],
     ['Talk', 'Hold the mic or Space'],
   ]
 

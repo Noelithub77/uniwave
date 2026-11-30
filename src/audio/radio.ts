@@ -12,6 +12,9 @@ export class Radio {
   private buffers = new Map<string, Promise<AudioBuffer>>()
   private current: { src: AudioBufferSourceNode; done: () => void } | null = null
   private level = new Float32Array(512)
+  private music: GainNode
+  private track: HTMLAudioElement | null = null
+  private musicOn = true
 
   constructor() {
     this.ctx = new AudioContext({ latencyHint: 'interactive' })
@@ -27,6 +30,8 @@ export class Radio {
     const drive = new WaveShaperNode(this.ctx, { curve: softClip(1.8) })
     hp.connect(lp).connect(presence).connect(drive).connect(this.analyser)
     this.voice = hp
+    this.music = new GainNode(this.ctx, { gain: 0 })
+    this.music.connect(this.master)
 
     this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate)
     const ch = this.noise.getChannelData(0)
@@ -63,10 +68,12 @@ export class Radio {
     const src = new AudioBufferSourceNode(this.ctx, { buffer })
     src.connect(this.voice)
     src.start(t + 0.04)
+    this.duck(true)
     onStart?.()
     return new Promise((resolve) => {
       const done = () => {
         hiss.stop()
+        this.duck(false)
         if (this.current?.src === src) this.current = null
         resolve()
       }
@@ -104,12 +111,47 @@ export class Radio {
     this.master.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.02)
   }
 
+  /**
+   * The film's track as a quiet bed, streamed through a media element so it starts before the
+   * whole file arrives. It dips while a radio voice speaks.
+   */
+  startMusic(url: string) {
+    if (this.track) return
+    const track = new Audio(url)
+    track.loop = true
+    this.ctx.createMediaElementSource(track).connect(this.music)
+    this.track = track
+    this.music.gain.setTargetAtTime(MUSIC, this.ctx.currentTime, 0.8)
+    if (this.musicOn) void track.play().catch(() => {})
+  }
+
+  setMusic(on: boolean) {
+    this.musicOn = on
+    if (!this.track) return
+    if (on && this.running) void this.track.play().catch(() => {})
+    else if (!on) this.track.pause()
+  }
+
+  /** A one-shot sound effect, outside the radio's voice band. */
+  async effect(url: string, gain = 0.35) {
+    const buffer = await this.load(url)
+    const src = new AudioBufferSourceNode(this.ctx, { buffer })
+    src.connect(new GainNode(this.ctx, { gain })).connect(this.master)
+    src.start()
+  }
+
   pause() {
+    this.track?.pause()
     return this.ctx.suspend()
   }
 
-  resume() {
-    return this.ctx.resume()
+  async resume() {
+    await this.ctx.resume()
+    if (this.musicOn) void this.track?.play().catch(() => {})
+  }
+
+  private duck(on: boolean) {
+    this.music.gain.setTargetAtTime(this.track ? (on ? MUSIC * 0.3 : MUSIC) : 0, this.ctx.currentTime, 0.12)
   }
 
   private click(t: number, gain: number) {
@@ -144,6 +186,9 @@ export class Radio {
     src.start(t, Math.random() * 0.5, 0.2)
   }
 }
+
+/** Music level under the story; a voice pulls it down to under a third. */
+const MUSIC = 0.22
 
 function softClip(k: number): Float32Array<ArrayBuffer> {
   const n = 1024

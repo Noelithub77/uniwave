@@ -115,14 +115,3 @@ body {
     filter: none;
   }
 }
-
-/* The start ring closes over the seconds before the story starts by itself. */
-.autostart-ring {
-  stroke-dashoffset: 326.73;
-  animation: autostart linear forwards;
-}
-@keyframes autostart {
-  to {
-    stroke-dashoffset: 0;
-  }
-}

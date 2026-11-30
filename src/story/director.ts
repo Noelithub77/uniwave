@@ -59,6 +59,8 @@ export interface StageState {
   started: boolean
   paused: boolean
   muted: boolean
+  /** Background music on or off, apart from the radio. */
+  music: boolean
   light: Light
   field: Field
   plane: PlaneState
@@ -96,10 +98,13 @@ export interface Scene {
   run(d: Director, signal: AbortSignal): Promise<void>
 }
 
+const MUSIC_URL = '/audio/music.mp3'
+const WHOOSHES = ['/audio/whoosh-1.mp3', '/audio/whoosh-2.mp3', '/audio/whoosh-3.mp3']
+
 /** Seconds an interactive beat waits for the user before it plays by itself. */
 export const COOLDOWN = 5
 
-const BLANK: Omit<StageState, 'scene' | 'started' | 'paused' | 'muted' | 'light' | 'engine' | 'audible' | 'caption'> = {
+const BLANK: Omit<StageState, 'scene' | 'started' | 'paused' | 'muted' | 'music' | 'light' | 'engine' | 'audible' | 'caption'> = {
   field: 'runway',
   plane: 'hold',
   traffic: 'none',
@@ -133,7 +138,7 @@ export class Director {
   private pausedFor = 0
 
   constructor(readonly scenes: Scene[]) {
-    this.state = { ...BLANK, scene: 0, started: false, paused: false, muted: false, light: scenes[0].light, engine: null, audible: false, caption: null }
+    this.state = { ...BLANK, scene: 0, started: false, paused: false, muted: false, music: true, light: scenes[0].light, engine: null, audible: false, caption: null }
   }
 
   subscribe = (l: () => void) => {
@@ -161,7 +166,7 @@ export class Director {
     return 0.25 + 0.35 * Math.abs(Math.sin(t * 11) * Math.sin(t * 3.7))
   }
 
-  /** Starts the story, with or without a user gesture. Without one it plays silently until `unlock`. */
+  /** Starts from the start screen's click, so sound and music begin with it. */
   start(scene = 0) {
     if (!this.radio) {
       const radio = new Radio()
@@ -172,6 +177,8 @@ export class Director {
     this.origin ??= seconds()
     this.set({ started: true })
     this.unlock()
+    this.radio?.startMusic(MUSIC_URL)
+    for (const url of WHOOSHES) void this.radio?.load(url)
     this.goto(scene)
   }
 
@@ -188,6 +195,7 @@ export class Director {
     this.mic?.cancel()
     this.turn = null
     this.touched = false
+    if (this.radio?.running && this.state.scene !== index) void this.radio.effect(WHOOSHES[index % WHOOSHES.length]).catch(() => {})
     const run = new AbortController()
     this.run = run
     if (this.state.paused) void this.togglePause()
@@ -220,6 +228,12 @@ export class Director {
     const muted = !this.state.muted
     this.radio?.setMuted(muted)
     this.set({ muted })
+  }
+
+  toggleMusic() {
+    const music = !this.state.music
+    this.radio?.setMusic(music)
+    this.set({ music })
   }
 
   // Scene helpers. Each throws `Aborted` once its scene has been left.
