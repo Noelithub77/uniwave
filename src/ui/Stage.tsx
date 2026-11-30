@@ -14,6 +14,8 @@ import { STAGE } from '../visuals/stage'
 
 const FIELD_LABEL: Record<Field, string> = { runway: 'Runway', hudson: 'New York', sydney: 'Sydney', azores: 'Azores' }
 const THEME_KEY = 'uniwave-theme'
+/** Seconds the title card counts down before the story starts by itself. */
+const AUTOSTART = 3
 const SCENE_RATIO = STAGE.width / STAGE.height
 /** The page's widest content, `max-w-6xl`, so the scene's row never grows taller than the scene. */
 const MAX_WIDTH = 1152
@@ -152,10 +154,20 @@ function Actions() {
   )
 }
 
-/** The title and two ways in. The click that picks one is also what lets the browser play sound. */
+/**
+ * The title and two ways in. Watching starts by itself after a short countdown; a click on either
+ * button starts at once and is also what lets the browser play sound.
+ */
 function Start() {
   const d = useDirector()
   const free = d.scenes.findIndex((s) => s.id === 'sandbox')
+  const [left, setLeft] = useState(AUTOSTART)
+
+  useEffect(() => {
+    if (left <= 0) return d.start()
+    const timer = window.setTimeout(() => setLeft((n) => n - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [left, d])
 
   return (
     <div className="absolute inset-0 z-10 grid place-items-center rounded-[28px] p-4" style={{ background: 'color-mix(in oklab, var(--page-1) 50%, transparent)', backdropFilter: 'blur(6px)' }}>
@@ -166,8 +178,11 @@ function Start() {
         </div>
         <p className="mt-1 text-[17px] font-semibold text-muted sm:text-[19px]">Two transmissions. One understanding.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={() => d.start()} autoFocus className="flex h-13 items-center gap-2.5 rounded-full px-7 text-[17px] font-extrabold shadow-lg transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]" style={{ background: 'var(--ink)', color: 'var(--page-1)' }}>
-            <IconPlayerPlayFilled size={20} /> Watch the story
+          <button type="button" onClick={() => d.start()} autoFocus className="relative flex h-13 items-center gap-2.5 overflow-hidden rounded-full px-7 text-[17px] font-extrabold shadow-lg transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]" style={{ background: 'var(--ink)', color: 'var(--page-1)' }}>
+            <span aria-hidden="true" className="countdown absolute inset-0" style={{ background: 'color-mix(in oklab, var(--page-1) 16%, transparent)', animationDuration: `${AUTOSTART}s` }} />
+            <IconPlayerPlayFilled size={20} className="relative" />
+            <span className="relative">Watch the story</span>
+            <span className="relative w-3 font-mono tabular-nums opacity-70" aria-live="polite">{Math.max(left, 1)}</span>
           </button>
           <button type="button" onClick={() => d.start(free)} className="soft flex h-13 items-center gap-2.5 rounded-full px-7 text-[17px] font-extrabold transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
             <IconMicrophone size={20} /> Try it yourself

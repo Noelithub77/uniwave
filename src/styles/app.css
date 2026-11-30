@@ -115,3 +115,14 @@ body {
     filter: none;
   }
 }
+
+/* The Watch button fills over the seconds before the story starts by itself. */
+.countdown {
+  transform-origin: left;
+  animation: countdown linear forwards;
+}
+@keyframes countdown {
+  from {
+    transform: scaleX(0);
+  }
+}
