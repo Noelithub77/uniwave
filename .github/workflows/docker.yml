@@ -18,6 +18,9 @@ jobs:
           done
           exit 1
       - name: Transcription without keys falls back instead of crashing
-        run: test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: audio/webm' --data-binary 'x' http://localhost:3000/api/transcribe)" != "000"
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: audio/webm' --data-binary 'x' http://localhost:3000/api/transcribe)
+          echo "transcribe returned $code"
+          test "$code" != "000"
       - if: always()
         run: docker compose logs --tail 80
