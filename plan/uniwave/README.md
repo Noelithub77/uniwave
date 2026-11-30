@@ -18,6 +18,7 @@ Deliverables: live app on Cloudflare Workers, GitHub repo (private until done, t
 | Frame | The whole stage fits one screen with no scroll: the scene shrinks to the height left over, and the mic sits beside the caption. |
 | Fonts | Nunito for everything (wordmark included, no italic switch) + JetBrains Mono for numbers. Playfair rejected. |
 | Colour | Day to night arc **[chosen]**: lighting follows the stakes. Calm scenes in pastel daylight (page `#FFFCF7`, ink `#373B48`, tower mint, cockpit blue, runway sand, sky gradients and soft shadows), tension in golden hour, the masked-audio scene and the dark theme in night ops (slate `#151A24`, glowing runway and stop-bar lights). Signals only: crimson for contradiction, amber for missing or unreadable, tuned per light. |
+| Deck diagrams | Soft diagram palette **[chosen]**: sky, violet, teal and indigo for drawings such as the vector meaning space on the tech slide; crimson and amber stay reserved for contradiction and missing. |
 | Logo | A · Merge: ink tile, paper and crimson waves braid then fuse into one flat line. Wordmark in Nunito 900. |
 | Engine indicator | Behind an info menu, never a visible pill (see `AGENTS.md`). |
 | Bubbles | Show the words as the checker understood them **[chosen]**: a dropped callsign digit or near-miss phrase ("Pull short") appears corrected, with a dotted underline and a tooltip of what Whisper heard. Raw text under a "They match" result read as a bug. |
