@@ -35,3 +35,4 @@ pnpm typecheck
 ## Stack
 
 TanStack Start on Cloudflare Workers, Whisper on Workers AI, the Web Speech API, React, Tailwind and GSAP.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline, latencies, files and fallbacks.
