@@ -18,15 +18,44 @@ flowchart LR
 | Stage | Today (runs now) | Full system (target) |
 |---|---|---|
 | Hear | Push to talk in the browser, Web Audio | The tower's audio feed |
-| Transcribe | Browser speech gives words at once; Whisper on Workers AI confirms in about 1 s | Whisper on the device, about 200 ms |
+| Transcribe | Browser speech gives words at once; Whisper on Workers AI confirms in about 500 ms | Whisper small (int8) on the device through ONNX Runtime |
 | Meaning | ICAO phrase table snaps near misses ("light up and wait") to standard wording | A small local embedding model maps phrasing to intent, about 5 ms |
 | Values | Rules engine, 0.16 ms per verdict (measured) | The same rules engine |
 | Show | Verdict and the two voice lines in the browser | The controller's screen |
 
-Call to verdict is about 1 s today and about 0.2 s in the full system, with no audio leaving the device.
+Call to verdict is about 500 ms today. The full system targets under 50 ms, with no audio leaving the device.
 
 The 0.16 ms figure is `checkReadback` over 20,000 calls on four real clearance and readback pairs,
 on a Snapdragon X laptop.
+
+## Target architecture (planned, not built)
+
+The full system is one Rust core with no server. The same crate runs natively in the tower and as
+WebAssembly in the browser, and its UI crate is the only frontend.
+
+```mermaid
+flowchart LR
+  subgraph Train[Offline, once per release]
+    T1[ATC speech set] --> T2[Fine-tune<br/>PyTorch + Hugging Face] --> T3[Evaluate] --> T4[Export<br/>ONNX, int8, signed]
+  end
+  subgraph Core[One Rust core, on the device]
+    A[Audio] --> B[Transcribe] --> P[Pair by callsign] --> C[Meaning] --> D[Values] --> V[Verdict]
+    R[ONNX Runtime via ort] --> B
+    R --> C
+    V --> L[Audit log]
+  end
+  T4 -->|signed model pack| R
+  V --> U[Tower app or browser<br/>native or WASM + WebGPU]
+```
+
+| Part | Plan |
+|---|---|
+| Models | Whisper small and a sentence embedding model, fine-tuned on ATC speech, exported to ONNX and quantised to int8 |
+| Runtime | `ort` (ONNX Runtime for Rust); Candle as the fallback, since it also builds for WASM |
+| Browser | The core compiled to WASM with `wasm-bindgen`, using WebGPU where available |
+| Audio | `cpal` for the tower feed and headset mic |
+| Updates | Signed model packs, built on GitHub Actions |
+| Audit | A local log of verdicts that exports to CSV and replays a shift, with no audio stored |
 
 ## Rules that hold in every version
 
@@ -65,6 +94,6 @@ on a Snapdragon X laptop.
 | Part | Fallback |
 |---|---|
 | Whisper on Workers AI | The browser's words stand; open-source Whisper can run on our own server |
-| Browser speech | Whisper alone, about a second later |
+| Browser speech | Whisper alone, about 500 ms later |
 | Cloudflare Workers | `docker compose up` on any server, or the airport's own |
 | Verdicts | Plain rules in our code, with no model or paid service to lose |
