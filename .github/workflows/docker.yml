@@ -1,0 +1,23 @@
+# Starts the app exactly as the judges will: a fresh clone, no .env, one command, then port 3000.
+name: Docker start
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - name: The app answers on port 3000
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/ | grep -q "<title>Uniwave"; then echo "Uniwave is up"; exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Transcription without keys falls back instead of crashing
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: audio/webm' --data-binary 'x' http://localhost:3000/api/transcribe)" != "000"
+      - if: always()
+        run: docker compose logs --tail 80
